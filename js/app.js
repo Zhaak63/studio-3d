@@ -6,16 +6,16 @@ import * as X from './export.js';
 const $ = (s) => document.querySelector(s);
 const DEFAUT = { matiere: 'chrome', couleur: '#e9e9f2', coteLibre: false, coteCouleur: '#2a0f63', epaisseur: 28, biseau: 30, relief: 35, lumiere: 'zhaak', eclairage: 100, halo: 35, haloCouleur: '#8a3dff', ombre: 30,
   animation: 'balance', duree: 4, intensite: 100, sens: 1, angleX: 0, angleY: 0, taille: 100, posX: 0, posY: 0,
-  fond: 'zhaak', fondA: '#5b1fd6', fondB: '#08050f', fondAngle: 135, fondFlou: 0, fondSombre: 0, fondZoom: 100, format: '1:1', qualite: 1080, fps: 30, sortie: 'mp4', retirer: false, tolerance: 40 };
+  fond: 'zhaak', fondA: '#5b1fd6', fondB: '#08050f', fondAngle: 135, fondFlou: 0, fondSombre: 0, fondZoom: 100, format: '1:1', qualite: 1080, fps: 30, sortie: 'mp4', usage: 'message', retirer: false, tolerance: 40 };
 const CLE = 'studio3d-zhaak'; let r = { ...DEFAUT };
 try { const s = JSON.parse(localStorage.getItem(CLE)); for (const k in DEFAUT) if (typeof s?.[k] === typeof DEFAUT[k]) r[k] = s[k]; } catch { /* premier passage */ }
 if (!MATIERES[r.matiere]) r.matiere = DEFAUT.matiere; if (!ANIMATIONS[r.animation]) r.animation = DEFAUT.animation; if (!LUMIERES[r.lumiere]) r.lumiere = DEFAUT.lumiere;
-if (r.fond === 'image') r.fond = 'zhaak'; // l'image importee n'est pas gardee
+if (!X.GIFS[r.usage]) r.usage = DEFAUT.usage; if (r.fond === 'image') r.fond = 'zhaak'; // l'image importee n'est pas gardee
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(r)); } catch { /* prive */ } };
 
 const FORMATS = { '1:1': [1, 1, 'Carré'], '16:9': [16, 9, 'Paysage'], '9:16': [9, 16, 'Story'], '4:5': [4, 5, 'Post'], '3:1': [3, 1, 'Bannière'], '5:2': [5, 2, 'Large'] };
 const FONDS = { zhaak: 'Zhaak', image: 'Mon image', degrade: 'Dégradé', uni: 'Uni', aucun: 'Transparent' };
-const SORTIES = { mp4: ['MP4', 'Pour les réseaux et Discord. Pas de transparence.'], webm: ['WebM', 'Garde la transparence, idéal pour OBS et le web.'], gif: ['GIF', 'Pour un emoji ou un avatar Discord. 480 px maximum.'], png: ['Image PNG', 'L’instant affiché, en haute définition.'], zip: ['Suite PNG', 'Une image par instant, pour le montage.'] };
+const SORTIES = { mp4: ['MP4', 'Pour les réseaux et Discord. Pas de transparence.'], webm: ['WebM', 'Garde la transparence, idéal pour OBS et le web.'], gif: ['GIF', 'Réglé tout seul pour passer sur Discord.'], png: ['Image PNG', 'L’instant affiché, en haute définition.'], zip: ['Suite PNG', 'Une image par instant, pour le montage.'] };
 /** Dimensions : la qualite fixe le petit cote, sans depasser 2560 px. */
 function dims(q = r.qualite) { const [a, b] = FORMATS[r.format] ?? FORMATS['1:1']; let k = q / Math.min(a, b); k = Math.min(k, 2560 / Math.max(a, b)); return [Math.round(a * k / 2) * 2, Math.round(b * k / 2) * 2]; }
 
@@ -50,6 +50,7 @@ const PANNEAUX = {
     <div id="f-r">${curseur('fondZoom', 'Zoom', 100, 300, ' %')}${curseur('fondFlou', 'Flou', 0, 100, ' %')}${curseur('fondSombre', 'Assombrir', 0, 90, ' %')}</div>
     <div><h2>Format</h2>${choix('format', Object.entries(FORMATS).map(([k, f]) => [k, `${f[2]}<br>${k}`]), true)}</div>`,
   Export: () => `<div><h2>Fichier</h2>${choix('sortie', Object.entries(SORTIES).map(([k, s]) => [k, s[0]]))}</div><p class="aide" id="s-aide"></p>
+    <div id="s-gif"><h2>Pour Discord</h2>${choix('usage', Object.entries(X.GIFS).map(([k, g]) => [k, g.nom]))}</div>
     <div id="s-q"><h2>Qualité</h2>${choix('qualite', [['512', '512 px'], ['720', '720 px'], ['1080', '1080 px']], true)}</div>
     <div id="s-fps"><h2>Images par seconde</h2>${choix('fps', [['30', '30'], ['60', '60']])}</div>
     <p class="aide" id="s-dims"></p><button class="gros" type="button" data-a="export" id="exporter">Télécharger</button>
@@ -71,13 +72,13 @@ function afficher() {
   const voir = (s, c) => { $(s).hidden = !c; };
   voir('#teinte', r.matiere !== 'origine'); voir('#cote', r.coteLibre); voir('#halo-c', r.halo > 0);
   voir('#f-image', r.fond === 'image'); voir('#f-a', r.fond === 'uni' || r.fond === 'degrade'); voir('#f-b', r.fond === 'degrade'); voir('#f-r', r.fond === 'image' || r.fond === 'zhaak');
-  voir('#s-fps', !['png', 'gif'].includes(r.sortie)); voir('#s-q', r.sortie !== 'png' && r.sortie !== 'gif'); voir('#tolerance', true); $('label[for=tolerance]').hidden = !r.retirer;
+  voir('#s-fps', !['png', 'gif'].includes(r.sortie)); voir('#s-q', r.sortie !== 'png' && r.sortie !== 'gif'); voir('#s-gif', r.sortie === 'gif'); $('label[for=tolerance]').hidden = !r.retirer;
   $('#logo-nom').textContent = logoNom; $('#fond-nom').textContent = fondNom ? `Fond actuel : ${fondNom}` : 'JPG, PNG ou WebP. Il reste sur ton appareil.';
   const [w, h] = tailleSortie(); const opaque = r.fond !== 'aucun';
-  $('#s-aide').textContent = SORTIES[r.sortie][1] + (r.sortie === 'mp4' && !opaque ? ' Le fond transparent deviendra noir : choisis WebM pour le garder.' : '');
-  $('#s-dims').textContent = `${w} × ${h} px${r.sortie === 'png' ? '' : `, ${String(r.duree).replace('.', ',')} s${ANIMATIONS[r.animation].unique ? '' : ' en boucle'}`}. ${opaque || r.sortie === 'mp4' ? 'Avec fond' : 'Fond transparent'}.`;
+  $('#s-aide').textContent = (r.sortie === 'gif' ? X.GIFS[r.usage].aide : SORTIES[r.sortie][1]) + (r.sortie === 'mp4' && !opaque ? ' Le fond transparent deviendra noir : choisis WebM pour le garder.' : '');
+  $('#s-dims').textContent = `${r.sortie === 'gif' && !X.GIFS[r.usage].fixe ? 'Jusqu’à ' : ''}${w} × ${h} px${r.sortie === 'png' ? '' : `, ${String(r.duree).replace('.', ',')} s${ANIMATIONS[r.animation].unique ? '' : ' en boucle'}`}. ${opaque || r.sortie === 'mp4' ? 'Avec fond' : 'Fond transparent'}.`;
 }
-function tailleSortie() { if (r.sortie === 'png') return dims(2048); const d = dims(); if (r.sortie !== 'gif') return d; const k = Math.min(1, 480 / Math.max(...d)); return d.map((x) => Math.round(x * k)); }
+function tailleSortie() { if (r.sortie === 'png') return dims(2048); const d = dims(); if (r.sortie !== 'gif') return d; const g = X.GIFS[r.usage]; if (g.carre) return [g.cote, g.cote]; const k = Math.min(1, g.cote / Math.max(...d)); return d.map((x) => Math.round(x * k)); }
 function changer(k, v) {
   r[k] = v; if (k === 'matiere' && MATIERES[v].couleur) r.couleur = MATIERES[v].couleur;
   if (k === 'fond' && v === 'image' && !fondImage) $('#fichierFond').click();
@@ -165,12 +166,14 @@ async function telecharger(blob, nom) {
 async function exporter() {
   if (exportEnCours || !scene.formes) return; const e = exportEnCours = { stop: false }; const s = { ...r }; const [w, h] = tailleSortie();
   $('#exporter').disabled = true; $('#avance').hidden = false; $('#resultat').replaceChildren();
-  const suivi = (x) => { $('#avance i').style.width = `${x * 100}%`; $('#pourcent').textContent = `Création… ${Math.round(x * 100)} %`; }; suivi(0);
-  const transparent = s.fond === 'aucun' && s.sortie !== 'mp4'; const noir = (c, a, b) => { c.fillStyle = '#000'; c.fillRect(0, 0, a, b); };
-  const o = { dessiner: (c, a, b, u) => scene.dessiner(c, a, b, u, s, s.fond === 'aucun' && s.sortie === 'mp4' ? noir : peindreFond), w, h, t: Math.min(1, t), duree: s.duree, fps: s.fps, format: s.sortie, transparent, suivi, stop: () => e.stop };
+  const suivi = (x, cran = 0) => { $('#avance i').style.width = `${x * 100}%`; $('#pourcent').textContent = `${cran ? 'Trop lourd, j’allège' : 'Création'}… ${Math.round(x * 100)} %`; }; suivi(0);
+  const transparent = s.fond === 'aucun' && s.sortie !== 'mp4';
+  // Un GIF n'a pas de demi-transparence : ombre et halo y feraient une tache. Et un emoji doit remplir son cadre.
+  if (s.sortie === 'gif' && transparent) s.halo = s.ombre = 0; if (s.sortie === 'gif' && X.GIFS[s.usage].grand) s.taille = Math.min(200, s.taille * 1.25); const noir = (c, a, b) => { c.fillStyle = '#000'; c.fillRect(0, 0, a, b); };
+  const o = { dessiner: (c, a, b, u) => scene.dessiner(c, a, b, u, s, s.fond === 'aucun' && s.sortie === 'mp4' ? noir : peindreFond), w, h, t: Math.min(1, t), duree: s.duree, fps: s.fps, format: s.sortie, usage: s.usage, transparent, suivi, stop: () => e.stop };
   try {
     const blob = s.sortie === 'png' ? await X.image(o) : s.sortie === 'gif' ? await X.gif(o) : s.sortie === 'zip' ? await X.sequence(o) : await X.video(o);
-    if (resultat) URL.revokeObjectURL(resultat); resultat = URL.createObjectURL(blob); const nom = `logo-3d.${s.sortie}`;
+    if (resultat) URL.revokeObjectURL(resultat); resultat = URL.createObjectURL(blob); const nom = `logo-3d${s.sortie === 'gif' ? `-${s.usage}` : ''}.${s.sortie}`;
     const mo = blob.size > 1e6 ? `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo` : `${Math.ceil(blob.size / 1e3)} Ko`; const p = document.createElement('p'); p.className = 'aide'; p.textContent = `Dernier fichier : ${nom}, ${mo}`;
     const v = s.sortie === 'zip' ? null : document.createElement(s.sortie === 'mp4' || s.sortie === 'webm' ? 'video' : 'img'); if (v) { v.src = resultat; if (v.tagName === 'VIDEO') Object.assign(v, { autoplay: true, loop: true, muted: true, playsInline: true }); else v.alt = 'Aperçu du fichier créé'; }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'gros second'; b.textContent = 'Télécharger à nouveau'; b.onclick = () => telecharger(blob, nom).catch(() => dire('Le téléchargement a été refusé.'));

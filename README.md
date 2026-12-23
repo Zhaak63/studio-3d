@@ -6,7 +6,7 @@ Mets ton logo en 3D, anime-le, ajoute ton fond et télécharge-le. Gratuit, sans
 - **10 finitions**, 4 lumières, halo et ombre
 - **10 animations**, durée et amplitude réglables
 - **Fond** : ton image, le fond Zhaak, un dégradé, une couleur ou transparent
-- **Export** : MP4, WebM transparent, GIF, PNG, suite PNG
+- **Export** : MP4, WebM transparent, PNG, suite PNG, et GIF ajusté aux limites de Discord (message, avatar, emoji, sticker)
 
 ## Mettre en ligne
 
