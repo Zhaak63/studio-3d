@@ -29,10 +29,11 @@ export const GIFS = {
   avatar: { nom: 'Avatar, serveur', cote: 320, max: 7.5e6, carre: true, aide: 'Photo de profil (avec Nitro) ou icône de serveur (boost niveau 1). Le logo est visible même sans passer la souris.' },
   emoji: { nom: 'Emoji', cote: 128, max: 250e3, carre: true, grand: true, aide: 'Moins de 256 Ko, en 128 × 128, logo agrandi. Mieux avec un fond transparent.' },
   sticker: { nom: 'Sticker', cote: 320, max: 500e3, carre: true, fixe: true, grand: true, aide: 'Moins de 512 Ko, en 320 × 320, logo agrandi. Mieux avec un fond transparent.' },
+  banniere: { nom: 'Bannière', cote: 680, max: 9.5e6, fixe: true, cache: true, aide: 'Bannière animée, toujours sous 10 Mo.' },
 };
 
 /** Cree le GIF, et recommence un cran plus leger tant qu'il depasse la limite. */
-export async function gif({ dessiner: peindre, pose = 0, w, h, duree, transparent, usage, suivi, stop }) {
+export async function gif({ dessiner: peindre, pose = 0, largeur, w, h, duree, transparent, usage, suivi, stop }) {
   // Discord montre la premiere image tant qu'on ne survole pas : le GIF demarre donc sur le logo visible.
   const dessiner = (ctx, a, b, t) => peindre(ctx, a, b, (t + pose) % 1);
   const L = await lib(); const but = GIFS[usage] ?? GIFS.message; const forme = but.carre ? [1, 1] : [w / Math.max(w, h), h / Math.max(w, h)];
@@ -40,16 +41,18 @@ export async function gif({ dessiner: peindre, pose = 0, w, h, duree, transparen
   const crans = [[4, 255, 10, 1], [5, 255, 14, 1], [6, 192, 20, 1], [8, 128, 26, 1], [8, 96, 32, 0.85], [10, 64, 38, 0.75], [10, 48, 44, 0.65], [12, 32, 52, 0.55], [14, 24, 60, 0.45], [20, 16, 70, 0.4]];
   let c = 0;
   for (;;) {
-    const [pas, couleurs, ecart, taille] = crans[c]; const cote = but.cote * (but.fixe ? 1 : taille);
-    const r = await essai(L, { dessiner, w: Math.round(forme[0] * cote), h: Math.round(forme[1] * cote), n: Math.max(2, Math.round(duree * 100 / pas)), pas, couleurs, ecart, transparent, max: but.max, suivi: (x) => suivi(x, c), stop });
+    const [pas, couleurs, ecart, taille] = crans[c]; const cote = (largeur ?? but.cote) * (but.fixe ? 1 : taille);
+    const r = await essai(L, { trame: usage === 'banniere' && !transparent ? [14, 14, 12, 0][Math.min(c, 3)] : 0, dessiner, w: Math.round(forme[0] * cote), h: Math.round(forme[1] * cote), n: Math.max(2, Math.round(duree * 100 / pas)), pas, couleurs, ecart, transparent, max: but.max, suivi: (x) => suivi(x, c), stop });
     if (r.octets) return new Blob([r.octets], { type: 'image/gif' });
     if (c === crans.length - 1) throw new Error('Impossible de passer sous la limite de Discord. Raccourcis la durée ou choisis un fond transparent.');
     c = Math.min(crans.length - 1, c + (r.ratio > 4 ? 3 : r.ratio > 2 ? 2 : 1));
   }
 }
 
-async function essai(L, { dessiner, w, h, n, pas, couleurs, ecart, transparent, max, suivi, stop }) {
-  const t = toile(w, h), ctx = t.getContext('2d', { willReadFrequently: true }); const lire = (i) => { dessiner(ctx, w, h, i / n); return ctx.getImageData(0, 0, w, h).data; };
+// Trame fixe : elle casse les marches dans les degrades, et comme elle ne bouge pas elle pese peu.
+const TRAME = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 15 - 0.5);
+async function essai(L, { trame = 0, dessiner, w, h, n, pas, couleurs, ecart, transparent, max, suivi, stop }) {
+  const t = toile(w, h), ctx = t.getContext('2d', { willReadFrequently: true }); const lire = (i) => { dessiner(ctx, w, h, i / n); const d = ctx.getImageData(0, 0, w, h).data; if (trame) for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p += 4) { const v = TRAME[(y & 3) * 4 + (x & 3)] * trame; d[p] += v; d[p + 1] += v; d[p + 2] += v; } return d; };
   // Une seule palette pour toute l'animation : le fond ne scintille pas et se compresse bien mieux.
   const vues = Math.min(n, 8); const saut = Math.max(1, Math.floor(w * h * vues / 160000)); const pixels = new Uint8ClampedArray(Math.ceil(w * h * vues / saut) * 4 + 8); let k = 0;
   for (let v = 0; v < vues; v++) { const d = lire(Math.floor(v * n / vues)); for (let p = (v * 7) % saut; p < w * h; p += saut) if (!transparent || d[p * 4 + 3] >= 128) { pixels[k++] = d[p * 4]; pixels[k++] = d[p * 4 + 1]; pixels[k++] = d[p * 4 + 2]; pixels[k++] = 255; } await attendre(); }

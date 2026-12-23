@@ -69,3 +69,23 @@ input[type=checkbox]::before{content:"";position:absolute;left:3px;top:3px;width
 @media(max-width:860px) and (orientation:landscape){main{grid-template-columns:1fr 1fr;grid-template-rows:none}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
 #f-image,#f-r,#f-b,#resultat{display:grid;gap:14px}
+@font-face{font-family:Anton;src:url(assets/anton-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Orbitron;src:url(assets/orbitron-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Pacifico;src:url(assets/pacifico-latin-400-normal.woff2);font-weight:400}
+main{grid-template-columns:minmax(0,1fr) 450px}
+aside nav{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}aside nav button{flex:1 0 auto;padding:0 7px}
+#modes{display:flex;gap:4px;margin-left:14px;padding:4px;background:var(--creux)}
+#modes a{padding:9px 20px;color:var(--doux);text-decoration:none;font-weight:600}#modes a:hover{color:var(--clair)}#modes [aria-current]{background:var(--violet);color:#fff}
+.banniere #vue{cursor:move}
+#calque{position:absolute;left:var(--g);top:var(--t);width:calc(var(--r) - var(--g));height:calc(var(--b) - var(--t));pointer-events:none;container-type:inline-size}
+#calque .av{position:absolute;left:4%;width:27%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:1.6cqw solid #120b20;top:63%}#calque .av canvas{display:block;width:100%;height:100%}
+#calque .point{position:absolute;left:22%;top:115%;width:5.4%;aspect-ratio:1;border-radius:50%;background:#3ddc97;border:1cqw solid #120b20;box-sizing:content-box}
+#calque .fiche{position:absolute;left:0;right:0;top:100%;height:72%;background:#120b20;display:flex;flex-direction:column;justify-content:flex-end;padding:0 4.5% 2.6%}#calque .fiche b{font-size:clamp(14px,4.4cqw,34px);line-height:1.15;font-weight:600}#calque .fiche span{color:var(--doux);font-size:clamp(11px,2.3cqw,18px)}
+#calque .salons{position:absolute;left:0;right:0;top:100%;height:62%;background:#120b20;padding:2.4cqw;display:grid;align-content:start;gap:1.6cqw;color:var(--doux);font-weight:500;font-size:clamp(12px,2.5cqw,20px)}
+#calque .haut{position:absolute;inset:0 0 auto;height:26%;background:linear-gradient(#08050fd0,#08050f00);padding:1.6cqw 2.4cqw;font-weight:600;font-size:clamp(12px,3cqw,22px)}
+#calque .carte{position:absolute;left:50%;top:50%;translate:-50% -50%;width:34%;height:58%;border:2px dashed #fff;background:#08050fb8;display:grid;place-items:center;font-size:clamp(11px,2cqw,15px);text-align:center}
+.champ{display:grid;gap:7px}.champ input{width:100%;height:46px;padding:0 13px;border:1px solid var(--trait);background:var(--creux);font-size:16px}
+.bloc{display:grid;gap:14px;padding-bottom:20px;border-bottom:1px solid var(--trait)}
+@media(max-width:860px){main{grid-template-columns:none}#modes{margin-left:auto}#modes a{padding:8px 13px;font-size:14px}.lien{display:none}h1{display:none}.banniere main{grid-template-rows:34% minmax(0,1fr)}aside nav button{padding:0 11px;min-height:46px}}
+@media(max-width:860px) and (orientation:landscape){main,.banniere main{grid-template-columns:1fr 1fr;grid-template-rows:none}}
+#b-vfx,#b-cam{display:grid;gap:14px}.choix b{display:grid;place-items:center;width:26px;height:26px;background:var(--violet);flex:none}

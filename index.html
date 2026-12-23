@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Studio 3D Zhaak</title>
-<meta name="claude:search" content="Studio 3D gratuit pour transformer un logo en objet 3D animé. On importe un logo PNG ou SVG et une image de fond, on choisit matière, lumière et animation, puis on exporte en MP4, WebM transparent, GIF ou PNG. Interface sombre et violette aux repères en pointillés.">
-<meta name="description" content="Mets ton logo en 3D, anime-le, ajoute ton fond et télécharge-le. Gratuit, sans filigrane, tout reste sur ton appareil.">
+<meta name="claude:search" content="Studio 3D gratuit avec deux onglets : transformer un logo en objet 3D animé, et créer des bannières Discord animées avec ce logo, des textes et un décor. On importe un logo PNG ou SVG et une image de fond, on choisit matière, lumière et animation, puis on exporte en MP4, WebM transparent, GIF ou PNG. Interface sombre et violette aux repères en pointillés.">
+<meta name="description" content="Mets ton logo en 3D, anime-le et crée tes bannières Discord. Gratuit, sans filigrane, tout reste sur ton appareil.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08050f">
 <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
@@ -14,6 +14,7 @@
 <header>
   <a class="marque" href="https://hugoprch.fr" aria-label="Zhaak, vers hugoprch.fr"><img src="assets/logo-zhaak.svg" alt="Zhaak" width="74" height="34"></a>
   <h1><b>Studio</b> <i>3D</i></h1>
+  <div id="modes" role="navigation" aria-label="Outils"><a href="#logo" aria-current="page">Logo</a><a href="#banniere">Bannière</a></div>
   <a class="lien" href="https://discord.gg/zhaak">discord.gg/zhaak</a>
 </header>
 
@@ -21,6 +22,7 @@
   <section id="scene" aria-label="Aperçu">
     <div id="cadre">
       <canvas id="vue" aria-label="Aperçu du logo en 3D. Glisse pour le tourner."></canvas>
+      <div id="calque" hidden></div>
       <span class="hach g"></span><span class="hach d"></span>
       <span class="l h1"></span><span class="l h2"></span><span class="l v1"></span><span class="l v2"></span>
       <span class="x a"></span><span class="x b"></span><span class="x c"></span><span class="x e"></span>

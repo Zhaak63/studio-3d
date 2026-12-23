@@ -1,5 +1,7 @@
 // La scene 3D : logo extrude, matieres, lumieres, animations et composition 2D.
 import * as T from '../vendor/three.js';
+import { camera as cinema, LUEURS, echantillonner, effets } from './cinema.js';
+import { CAMERAS, echelle } from './banniere.js';
 import { tracer, etalerCouleurs, carteRelief, toile } from './contour.js';
 
 export const MATIERES = {
@@ -8,6 +10,11 @@ export const MATIERES = {
   violet: { nom: 'Chrome Zhaak', couleur: '#8a4dff', metalness: 1, roughness: 0.14 },
   or: { nom: 'Or', couleur: '#ffc25a', metalness: 1, roughness: 0.16 },
   rose: { nom: 'Or rose', couleur: '#f2a08c', metalness: 1, roughness: 0.18 },
+  rubis: { nom: 'Rubis', couleur: '#e3143c', metalness: 1, roughness: 0.13 },
+  bleu: { nom: 'Saphir', couleur: '#2464ff', metalness: 1, roughness: 0.13 },
+  jade: { nom: 'Jade', couleur: '#19c98a', metalness: 1, roughness: 0.15 },
+  aqua: { nom: 'Aqua', couleur: '#35d8f2', metalness: 1, roughness: 0.13 },
+  cuivre: { nom: 'Cuivre', couleur: '#d9773f', metalness: 1, roughness: 0.18 },
   noir: { nom: 'Métal noir', couleur: '#26232e', metalness: 1, roughness: 0.22 },
   holo: { nom: 'Holographique', couleur: '#d9ccff', metalness: 1, roughness: 0.12, iridescence: 1, iridescenceIOR: 1.9, film: [180, 620] },
   plastique: { nom: 'Plastique', couleur: '#6d28f0', metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05 },
@@ -60,7 +67,7 @@ export class Scene {
     this.texture?.dispose(); this.relief?.dispose();
     this.texture = new T.CanvasTexture(etalerCouleurs(source)); this.texture.colorSpace = T.SRGBColorSpace; this.texture.anisotropy = 8;
     this.relief = new T.CanvasTexture(carteRelief(source)); this.relief.anisotropy = 4;
-    this.geoCle = null;
+    this.geoCle = null; this.boucles = echantillonner(formes, this.w, this.h);
   }
 
   geometrie(r) {
@@ -90,7 +97,7 @@ export class Scene {
     return this.env[nom];
   }
 
-  matieres(r) {
+  matieres(r, eclat = 1) {
     const m = MATIERES[r.matiere]; const origine = r.matiere === 'origine'; const couleur = new T.Color(origine ? '#ffffff' : r.couleur);
     this.scene.environment = this.environnement(r.lumiere); this.scene.environmentIntensity = r.eclairage / 100; this.cle.intensity = 1.5 * r.eclairage / 100;
     for (const [mat, cote] of [[this.face, false], [this.cote, true]]) {
@@ -101,34 +108,45 @@ export class Scene {
       mat.color.copy(libre ? new T.Color(r.coteCouleur) : couleur); if (cote && !libre) mat.color.multiplyScalar(origine || m.metalness < 1 ? 0.62 : 0.85);
       const lueur = origine ? 0.38 : m.lueur ?? 0; mat.emissiveMap = lueur && mat.map ? mat.map : null; mat.emissive.copy(mat.color).multiplyScalar(libre ? 0 : lueur);
       if (origine && !libre) mat.color.multiplyScalar(0.72);
+      if (cote && r.arete > 0) { const k = r.arete / 100; mat.color.lerp(new T.Color(r.haloCouleur), k * 0.8); mat.emissiveMap = null; mat.emissive.set(r.haloCouleur).multiplyScalar(k * eclat * 1.15); }
       mat.normalMap = !cote && r.relief > 0 ? this.relief : null; mat.normalScale.setScalar(r.relief / 100 * 1.6);
       if (change || !mat.pret) { mat.needsUpdate = true; mat.pret = true; }
     }
   }
 
+  effets(ctx, w, h, t, r) {
+    const z = Math.max(0.01, r.epaisseur / 100 * 0.9) / 2 + r.biseau / 100 * 0.05, v = new T.Vector4(), m = new T.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse).multiply(this.mesh.matrixWorld);
+    effets(ctx, w, h, t, r, this.boucles, (x, y) => { v.set(x, y, z, 1).applyMatrix4(m); return v.w < 0.04 ? null : [(v.x / v.w + 1) / 2 * w, (1 - v.y / v.w) / 2 * h]; });
+  }
+
   /** Dessine l'instant t (0 a 1) dans un contexte 2D de w x h. */
-  dessiner(ctx, w, h, t, r, fond) {
+  dessiner(ctx, w, h, t, r, fond, devant) {
     if (!this.formes) return;
-    this.geometrie(r); this.matieres(r);
+    const eclat = r.lueur ? LUEURS[r.lueur].f(t, r.duree) : 1; this.geometrie(r); this.matieres(r, eclat);
     const taille = this.rendu.getSize(new T.Vector2()); if (taille.x !== w || taille.y !== h) this.rendu.setSize(w, h, false);
-    this.camera.aspect = w / h; const demi = Math.tan(this.camera.fov * Math.PI / 360); const e = r.taille / 100;
+    this.camera.aspect = w / h; const demi = Math.tan(this.camera.fov * Math.PI / 360); const e = r.taille / 100 * (r.camera ? echelle(w, h) : 1);
     // Le logo tient dans le cadre : on recule selon le cote le plus serre.
     const lx = this.w / Math.max(this.w, this.h), ly = this.h / Math.max(this.w, this.h);
-    this.camera.position.z = Math.max(ly / demi, lx / (demi * this.camera.aspect)) / 0.7 / e + 0.3; this.camera.updateProjectionMatrix();
+    const plein = Math.max(ly / demi, lx / (demi * this.camera.aspect)) / 0.7 / e + 0.3; const cine = r.camera === 'cinema' ? cinema(t, lx, ly, plein) : null; const pres = cine ? Math.min(1, cine.z / plein) : 1;
+    this.camera.up.set(cine ? Math.sin(cine.roulis) : 0, cine ? Math.cos(cine.roulis) : 1, 0); this.camera.position.set(cine?.x ?? 0, cine?.y ?? 0, cine?.z ?? plein); this.camera.lookAt(cine?.cx ?? 0, cine?.cy ?? 0, 0); this.camera.near = 0.03;
+    const cam = cine ? { z: 0, x: (cine.x - cine.cx) * 0.9, y: -(cine.y - cine.cy) * 0.6 } : (CAMERAS[r.camera] ?? CAMERAS.aucune).f(t), cf = cine ? 1 : r.camera && r.camera !== 'aucune' ? r.camForce / 100 : 0, decale = cine ? 0 : cf;
+    // Decalage d'objectif : le logo se deplace dans le cadre sans se deformer.
+    this.camera.setViewOffset(w, h, -(r.posX / 200 * pres ** 2 - cam.x * decale * 0.03) * w, -(r.posY / 200 * pres ** 2 - cam.y * decale * 0.05) * h, w, h); this.camera.updateProjectionMatrix();
     const a = ANIMATIONS[r.animation].f(r.sens < 0 && !ANIMATIONS[r.animation].unique ? 1 - t : t, r.intensite / 100);
     this.pivot.rotation.set((a.rx ?? 0) + r.angleX * Math.PI / 180, (a.ry ?? 0) + r.angleY * Math.PI / 180, a.rz ?? 0, 'XYZ');
-    const vue = this.camera.position.z * demi; this.pivot.position.set(r.posX / 100 * vue * this.camera.aspect, (a.y ?? 0) - r.posY / 100 * vue, 0); this.pivot.scale.setScalar(a.s ?? 1);
-    this.rendu.render(this.scene, this.camera);
+    this.pivot.position.set(0, a.y ?? 0, 0); this.pivot.scale.setScalar((a.s ?? 1) * (1 + cam.z * cf * 0.16)); const montrer = r.logoVisible !== false;
+    if (montrer) this.scene.environmentRotation.set(0, r.lumiereTourne ? t * Math.PI * 2 : 0, 0); this.rendu.render(this.scene, this.camera);
 
     const gl = this.rendu.domElement; ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, w, h);
-    fond?.(ctx, w, h);
-    if (r.ombre > 0) { ctx.globalAlpha = r.ombre / 100 * 0.8; ctx.drawImage(teinter(flouter(gl, w, h, 0.022), '#000'), 0, h * 0.035, w, h); }
-    if (r.halo > 0) {
+    ctx.save(); if (cf) { const k = 1 + cf * (0.07 + cam.z * 0.09); ctx.translate(w / 2 - cam.x * cf * 0.03 * w, h / 2 - cam.y * cf * 0.03 * h); ctx.scale(k, k); ctx.translate(-w / 2, -h / 2); }
+    fond?.(ctx, w, h, t); ctx.restore();
+    if (montrer && r.ombre > 0) { ctx.globalAlpha = r.ombre / 100 * 0.8 * pres; ctx.drawImage(teinter(flouter(gl, w, h, 0.022), '#000'), 0, h * 0.035, w, h); }
+    if (montrer && r.halo > 0) {
       const c = r.haloCouleur; ctx.globalCompositeOperation = r.fond === 'aucun' ? 'source-over' : 'screen';
-      ctx.globalAlpha = Math.min(1, r.halo / 60); ctx.drawImage(teinter(flouter(gl, w, h, 0.075), c), 0, 0, w, h);
-      ctx.globalAlpha = r.halo / 130; ctx.drawImage(teinter(flouter(gl, w, h, 0.025), c), 0, 0, w, h);
+      const fh = eclat * (0.25 + 0.75 * pres); ctx.globalAlpha = Math.min(1, r.halo / 60 * fh); ctx.drawImage(teinter(flouter(gl, w, h, 0.075), c), 0, 0, w, h);
+      ctx.globalAlpha = Math.min(1, r.halo / 130 * fh); ctx.drawImage(teinter(flouter(gl, w, h, 0.025), c), 0, 0, w, h);
     }
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(gl, 0, 0, w, h); ctx.restore();
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; if (montrer) { ctx.drawImage(gl, 0, 0, w, h); if (r.vfx && r.vfx !== 'aucun') this.effets(ctx, w, h, t, r); } const zones = devant?.(ctx, w, h, t); ctx.restore(); return zones;
   }
 }
 

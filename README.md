@@ -2,8 +2,14 @@
 
 Mets ton logo en 3D, anime-le, ajoute ton fond et télécharge-le. Gratuit, sans filigrane, et tout reste sur ton appareil.
 
+Deux onglets : **Logo** et **Bannière** (`#logo` et `#banniere` dans l'adresse).
+
+- **Bannières Discord** : profil, serveur, invitation, événement, embed, aux bonnes dimensions
+- **Séquence cinéma** : gros plan, passage le long de l'arête, dérive, recul, en boucle
+- **Aperçu dans Discord** : ta bannière avec l'avatar et le pseudo, ou au-dessus des salons
+- **Texte 3D**, arêtes lumineuses, 5 styles de lueur, éclairs, étincelles
 - **Logo** : SVG, PNG, WebP ou JPG (fond uni retiré automatiquement)
-- **10 finitions**, 4 lumières, halo et ombre
+- **15 finitions**, 4 lumières, halo et ombre
 - **10 animations**, durée et amplitude réglables
 - **Fond** : ton image, le fond Zhaak, un dégradé, une couleur ou transparent
 - **Export** : MP4, WebM transparent, PNG, suite PNG, et GIF ajusté aux limites de Discord (message, avatar, emoji, sticker)
@@ -17,6 +23,8 @@ Il n'y a rien à compiler.
 
 - `js/contour.js` : lecture du logo et tracé des contours
 - `js/scene.js` : matières, lumières, animations (une ligne = une animation)
+- `js/banniere.js` : formats, modèles, textes et décors des bannières
+- `js/cinema.js` : plans de caméra, lueurs et effets animés
 - `js/export.js` : création des fichiers
 - `js/app.js` : interface
 
