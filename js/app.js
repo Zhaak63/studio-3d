@@ -9,15 +9,15 @@ const $ = (s) => document.querySelector(s);
 const DEFAUT = { matiere: 'chrome', couleur: '#e9e9f2', coteLibre: false, coteCouleur: '#2a0f63', epaisseur: 28, biseau: 30, relief: 35, lumiere: 'zhaak', eclairage: 100, halo: 35, haloCouleur: '#8a3dff', ombre: 30,
   animation: 'balance', duree: 4, intensite: 100, sens: 1, angleX: 0, angleY: 0, taille: 100, posX: 0, posY: 0,
   fond: 'zhaak', fondA: '#5b1fd6', fondB: '#08050f', fondAngle: 135, fondFlou: 0, fondSombre: 0, fondZoom: 100, format: '1:1', qualite: 1080, fps: 30, sortie: 'mp4', usage: 'message', retirer: false, tolerance: 40, t3d: '', t3dpolice: 'gras' };
-// Deux onglets, un seul logo : la matiere est commune, tout le reste est propre a chaque onglet.
-const COMMUNS = ['t3d', 't3dpolice', 'matiere', 'couleur', 'coteLibre', 'coteCouleur', 'epaisseur', 'biseau', 'relief', 'lumiere', 'eclairage', 'retirer', 'tolerance'];
+// Deux onglets, un seul logo : seuls le logo et sa lecture sont communs, chaque onglet a son style.
+const COMMUNS = ['t3d', 't3dpolice', 'retirer', 'tolerance'];
 const DEPART = { logo: DEFAUT, banniere: { ...DEFAUT, ...B.DEFAUT_B } };
 const CLE = 'studio3d-zhaak'; let mode = 'logo'; const etats = { logo: { ...DEPART.logo }, banniere: { ...DEPART.banniere } };
 try { const s = JSON.parse(localStorage.getItem(CLE)); for (const m in etats) { const v = s?.etats?.[m] ?? (m === 'logo' ? s : null); for (const k in DEPART[m]) if (typeof v?.[k] === typeof DEPART[m][k]) etats[m][k] = v[k]; } } catch { /* premier passage */ }
-if (etats.banniere.modele !== 'cinema') Object.assign(etats.banniere, B.placer('cinema', etats.banniere.format), { modele: 'cinema', t1: '', t2: '' }); // anciens styles retires
+{ const e = etats.banniere, m = e.modele; if (m !== B.STYLE) Object.assign(e, B.placer(B.STYLE, e.format), { modele: B.STYLE }, m === 'cinema' ? {} : { t1: '', t2: '' }); } // anciens styles remplaces
 for (const e of Object.values(etats)) if (e.fond === 'image') e.fond = 'zhaak'; // l'image importee n'est pas gardee
 let r = etats.logo; const ban = () => mode === 'banniere';
-if (!MATIERES[r.matiere]) r.matiere = DEFAUT.matiere; if (!ANIMATIONS[r.animation]) r.animation = DEFAUT.animation; if (!LUMIERES[r.lumiere]) r.lumiere = DEFAUT.lumiere;
+for (const m in etats) if (!MATIERES[etats[m].matiere]) etats[m].matiere = DEPART[m].matiere; if (!ANIMATIONS[r.animation]) r.animation = DEFAUT.animation; if (!LUMIERES[r.lumiere]) r.lumiere = DEFAUT.lumiere;
 if (!X.GIFS[r.usage]) r.usage = DEFAUT.usage;
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify({ etats })); } catch { /* prive */ } };
 
@@ -42,7 +42,7 @@ const texte = (k, titre, ex) => `<div class="bloc"><h2 style="margin:0">${titre}
 const PANNEAUX = {
   Format: () => `<div><h2>Pour quel endroit ?</h2>${choix('format', Object.entries(B.FORMATS_B).map(([k, f]) => [k, `${f.nom}<br>${f.w} × ${f.h}`]))}</div><p class="aide" id="b-aide"></p>
     ${bascule('zones', 'Aperçu dans Discord')}<div id="b-nom">${mots('nomApercu', 'Nom affiché dans l’aperçu', 'Ton pseudo')}</div>
-    ${bascule('logoVisible', 'Afficher le logo 3D')}<p class="aide">Glisse le logo ou un texte dans l’aperçu pour le déplacer. Le logo, sa matière et sa lumière sont les mêmes que dans l’onglet Logo.</p>
+    ${bascule('logoVisible', 'Afficher le logo 3D')}<p class="aide">Glisse le logo ou un texte dans l’aperçu pour le déplacer. Le logo est le même que dans l’onglet Logo, mais chaque onglet a sa matière et sa lumière.</p>
     <button class="gros second" type="button" data-a="reset">Tout remettre à zéro</button>`,
   Logo: () => `<div class="logo"><canvas id="mini"></canvas><span id="logo-nom"></span></div>
     <button class="gros" type="button" data-a="logo">Importer mon logo</button><p class="aide">SVG ou PNG transparent de préférence. Ton logo reste sur ton appareil.</p>
@@ -108,7 +108,7 @@ function tailleSortie() { if (ban()) { const f = B.FORMATS_B[r.format] ?? B.FORM
 const PLACES = ['posX', 'posY', 'taille', 't1x', 't1y', 't1taille', 't2x', 't2y', 't2taille'];
 function changer(k, v) {
   r[k] = v; if (COMMUNS.includes(k)) for (const e of Object.values(etats)) e[k] = v;
-  if (k === 'matiere' && MATIERES[v].couleur) for (const e of Object.values(etats)) e.couleur = MATIERES[v].couleur;
+  if (k === 'matiere' && MATIERES[v].couleur) r.couleur = MATIERES[v].couleur;
   if (k === 'format' && ban()) { const n = B.placer(r.modele, v); for (const x of PLACES) if (x in n) r[x] = n[x]; }
   if (k === 'fond' && v === 'image' && !fondImage) $('#fichierFond').click();
   if (k === 'retirer' || k === 'tolerance') { clearTimeout(changer.t); changer.t = setTimeout(refaireLogo, 150); }

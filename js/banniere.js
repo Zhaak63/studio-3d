@@ -24,23 +24,26 @@ export const CAMERAS = {
   derive: { nom: 'Dérive', f: (t) => ({ z: 0.35 + Math.sin(t * tau) * 0.2, x: Math.cos(t * tau) * 0.8, y: Math.sin(t * tau) * 0.8 }) },
 };
 
+/** Metal brosse violet sombre : lettres fines, halo discret, aucun aplat vif. */
+const SOMBRE = { matiere: 'noir', couleur: '#8d88a0', coteLibre: false, lumiere: 'zhaak', epaisseur: 12, biseau: 14, relief: 10, eclairage: 135, arete: 22, halo: 26, haloCouleur: '#6a35c9', fondA: '#3a1c78', fondB: '#050407', particules: 0, vignette: 60 };
+export const STYLE = 'cinema-sombre';
 /** Reglages de depart de l'onglet Banniere. */
 export const DEFAUT_B = {
-  format: 'profil', sortie: 'gif', animation: 'fixe', duree: 8, intensite: 60, taille: 78, posX: 12, posY: -6, fond: 'motif', fondA: '#7a2bff', fondB: '#07040d', logoVisible: true, zones: true, nomApercu: 'Zhaak', modele: 'cinema', halo: 45, ombre: 0, arete: 80, lueur: 'respire', lumiereTourne: true, vfx: 'aucun', vfxCouleur: '#b48cff', vfxForce: 50,
+  format: 'profil', sortie: 'gif', animation: 'fixe', duree: 8, intensite: 60, taille: 78, posX: 12, posY: -6, fond: 'motif', fondA: '#7a2bff', fondB: '#07040d', logoVisible: true, zones: true, nomApercu: 'Zhaak', modele: STYLE, halo: 45, ombre: 0, arete: 80, lueur: 'respire', lumiereTourne: true, vfx: 'aucun', vfxCouleur: '#b48cff', vfxForce: 50,
   t1: '', t1police: 'duo', t1taille: 22, t1couleur: '#f1f1f1', t1x: 50, t1y: 50, t1effet: 'aucun', t2: '', t2police: 'fin', t2taille: 9, t2couleur: '#f1f1f1', t2x: 50, t2y: 70, t2effet: 'aucun', aligne: 'center', texteAnim: 'aucune',
-  camera: 'cinema', camForce: 50, reperes: false, repTextes: 'hugoprch.fr | discord.gg/zhaak | zhaak.fr | | Copyright 2027 | Developper & Designer', grille: 0, particules: 15, rayons: 0, grain: 0, vignette: 35, decoCouleur: '#ffffff',
+  camera: 'cinema', camForce: 50, reperes: false, repTextes: 'hugoprch.fr | discord.gg/zhaak | zhaak.fr | | Copyright 2027 | Developper & Designer', grille: 0, particules: 15, rayons: 0, grain: 0, vignette: 35, decoCouleur: '#ffffff', ...SOMBRE,
 };
 const calme = { grille: 0, particules: 0, rayons: 0, grain: 0, vignette: 0, reperes: false, texteAnim: 'aucune', aligne: 'center', t1effet: 'aucun', t2effet: 'aucun', logoVisible: true, decoCouleur: '#ffffff', fondFlou: 0, fondSombre: 0, fondZoom: 100, animation: 'balance', intensite: 60, posY: 0, halo: 35, ombre: 30, haloCouleur: '#8a3dff', duree: 4, arete: 0, lueur: 'continue', lumiereTourne: false, vfx: 'aucun' };
 const film = { ...calme, animation: 'fixe', camera: 'cinema', duree: 8, taille: 78, posX: 12, posY: -6, fond: 'motif', fondB: '#07040d', halo: 45, ombre: 0, arete: 80, lumiereTourne: true, vignette: 35, particules: 15, texteAnim: 'recul', t1police: 'duo', t1taille: 13, t1couleur: '#f1f1f1', t1x: 56, t1y: 88, t2police: 'droit', t2taille: 6, t2couleur: '#d9ccff', t2x: 56, t2y: 95 };
 /** Le style des bannieres : reglages de depart. */
 export const MODELES = {
-  cinema: { nom: 'Cinéma', r: { ...film, fondA: '#7a2bff', haloCouleur: '#8a3dff', lueur: 'respire' }, vide: true },
+  [STYLE]: { nom: 'Cinéma', r: { ...film, lueur: 'respire', ...SOMBRE } },
 };
 /** Echelle commune : en 16:9 la hauteur ne suffit pas, c'est la largeur qui limite. */
 export const echelle = (w, h) => Math.min(1, w * 480 / 1360 / h);
 /** Place un modele. Hors du profil, pas d'avatar a eviter : on utilise toute la largeur. */
 export function placer(modele, format) {
-  const r = { ...(MODELES[modele] ?? MODELES.cinema).r }; if (format === 'profil') return r; const n = (v, k) => Math.round(v * k * 2) / 2;
+  const r = { ...(MODELES[modele] ?? MODELES[STYLE]).r }; if (format === 'profil') return r; const n = (v, k) => Math.round(v * k * 2) / 2;
   if (r.aligne === 'left') Object.assign(r, { t1x: 7, t2x: 7.5, posX: 56, taille: n(r.taille, 1.4), t1taille: n(r.t1taille, 1.35), t2taille: n(r.t2taille, 1.35) }); else if (r.t1x) Object.assign(r, { t1x: 50, t2x: 50, t1taille: n(r.t1taille, 1.15) });
   if (r.camera === 'cinema') Object.assign(r, { posX: 0, posY: format === 'serveur' ? 8 : 0, taille: 96 }); return r;
 }
