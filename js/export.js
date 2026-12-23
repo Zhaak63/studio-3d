@@ -1,5 +1,5 @@
 // Les exports, image par image : rien n'est capture en temps reel, donc aucune saccade.
-import { toile } from './contour.js?v=1798062215';
+import { toile } from './contour.js?v=1798063450';
 const lib = () => import('../vendor/export.js');
 const pair = (n) => Math.round(n / 2) * 2;
 const attendre = () => new Promise((r) => setTimeout(r));
@@ -42,10 +42,10 @@ export async function gif({ dessiner: peindre, pose = 0, largeur, w, h, duree, t
   let c = 0;
   for (;;) {
     const [pas, couleurs, ecart, taille] = crans[c]; const cote = (largeur ?? but.cote) * (but.fixe ? 1 : taille);
-    const r = await essai(L, { trame: usage === 'banniere' && !transparent ? [14, 14, 12, 0][Math.min(c, 3)] : 0, dessiner, w: Math.round(forme[0] * cote), h: Math.round(forme[1] * cote), n: Math.max(2, Math.round(duree * 100 / pas)), pas, couleurs, ecart, transparent, max: but.max, suivi: (x) => suivi(x, c), stop });
+    const r = await essai(L, { trame: usage === 'banniere' && !transparent ? [14, 14, 12, 12, 10, 0][Math.min(c, 5)] : 0, dessiner, w: Math.round(forme[0] * cote), h: Math.round(forme[1] * cote), n: Math.max(2, Math.round(duree * 100 / pas)), pas, couleurs, ecart, transparent, max: but.max, suivi: (x) => suivi(x, c), stop });
     if (r.octets) return new Blob([r.octets], { type: 'image/gif' });
     if (c === crans.length - 1) throw new Error('Impossible de passer sous la limite de Discord. Raccourcis la durée ou choisis un fond transparent.');
-    c = Math.min(crans.length - 1, c + (r.ratio > 4 ? 3 : r.ratio > 2 ? 2 : 1));
+    c = Math.min(crans.length - 1, c + (r.ratio > 4 ? 3 : r.ratio > 2.6 ? 2 : 1));
   }
 }
 

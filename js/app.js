@@ -1,9 +1,9 @@
 // L'interface : reglages, import, lecture et exports.
-import { chargerImage, preparer } from './contour.js?v=1798062215';
-import { Scene, MATIERES, ANIMATIONS, LUMIERES, flouter } from './scene.js?v=1798062215';
-import * as X from './export.js?v=1798062215';
-import * as B from './banniere.js?v=1798062215';
-import { PLANS, LUEURS, VFX } from './cinema.js?v=1798062215';
+import { chargerImage, preparer } from './contour.js?v=1798063450';
+import { Scene, MATIERES, ANIMATIONS, LUMIERES, flouter } from './scene.js?v=1798063450';
+import * as X from './export.js?v=1798063450';
+import * as B from './banniere.js?v=1798063450';
+import { PLANS, LUEURS, VFX, DEPART_CINEMA } from './cinema.js?v=1798063450';
 
 const $ = (s) => document.querySelector(s);
 const DEFAUT = { matiere: 'chrome', couleur: '#e9e9f2', coteLibre: false, coteCouleur: '#2a0f63', epaisseur: 28, biseau: 30, relief: 35, lumiere: 'zhaak', eclairage: 100, halo: 35, haloCouleur: '#8a3dff', ombre: 30,
@@ -216,7 +216,8 @@ async function exporter() {
   const transparent = s.fond === 'aucun' && s.sortie !== 'mp4';
   // Un GIF n'a pas de demi-transparence : ombre et halo y feraient une tache. Et un emoji doit remplir son cadre.
   if (s.sortie === 'gif' && transparent) s.halo = s.ombre = 0; if (ban()) s.usage = 'banniere'; if (s.sortie === 'gif' && X.GIFS[s.usage].grand) s.taille = Math.min(200, s.taille * 1.25); const noir = (c, a, b) => { c.fillStyle = '#000'; c.fillRect(0, 0, a, b); };
-  const o = { dessiner: (c, a, b, u) => scene.dessiner(c, a, b, u, s, s.fond === 'aucun' && s.sortie === 'mp4' ? noir : peindreFond, peindreDevant), largeur: ban() ? w : undefined, w, h, t: Math.min(1, t), duree: s.duree, fps: s.fps, format: s.sortie, usage: s.usage, pose: ANIMATIONS[s.animation].pose, transparent, suivi, stop: () => e.stop };
+  const cine = ban() && s.camera === 'cinema' ? DEPART_CINEMA : 0, decale = s.sortie === 'gif' || s.sortie === 'png' ? 0 : cine;
+  const o = { dessiner: (c, a, b, u) => scene.dessiner(c, a, b, decale ? (u + decale) % 1 : u, s, s.fond === 'aucun' && s.sortie === 'mp4' ? noir : peindreFond, peindreDevant), largeur: ban() ? w : undefined, w, h, t: Math.min(1, t), duree: s.duree, fps: s.fps, format: s.sortie, usage: s.usage, pose: cine || ANIMATIONS[s.animation].pose, transparent, suivi, stop: () => e.stop };
   try {
     const blob = s.sortie === 'png' ? await X.image(o) : s.sortie === 'gif' ? await X.gif(o) : s.sortie === 'zip' ? await X.sequence(o) : await X.video(o);
     if (resultat) URL.revokeObjectURL(resultat); resultat = URL.createObjectURL(blob); const nom = ban() ? `banniere-${s.format}.${s.sortie}` : `logo-3d${s.sortie === 'gif' ? `-${s.usage}` : ''}.${s.sortie}`;

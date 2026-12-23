@@ -23,6 +23,8 @@ export function camera(t, lx, ly, plein) {
   const v = b.v.map((_, k) => { const m0 = (c.v[k] - a.v[k]) / (c.t - a.t) * h, m1 = (d.v[k] - b.v[k]) / (d.t - b.t) * h; return (2 * u3 - 3 * u2 + 1) * b.v[k] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * c.v[k] + (u3 - u2) * m1; });
   return { x: v[0], y: v[1], z: Math.max(0.36, v[2]), cx: v[3], cy: v[4], roulis: v[5] };
 }
+/** Les fichiers commencent ici, logo entier : Discord montre la premiere image a l'arret. */
+export const DEPART_CINEMA = 0.8;
 /** Le texte n'apparait que quand le logo est visible en entier. */
 export const finale = (t) => { const e = (a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); }; return e(0.66, 0.75) * (1 - e(0.91, 0.97)); };
 
