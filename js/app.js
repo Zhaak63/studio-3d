@@ -1,9 +1,9 @@
 // L'interface : reglages, import, lecture et exports.
-import { chargerImage, preparer } from './contour.js';
-import { Scene, MATIERES, ANIMATIONS, LUMIERES, flouter } from './scene.js';
-import * as X from './export.js';
-import * as B from './banniere.js';
-import { PLANS, LUEURS, VFX } from './cinema.js';
+import { chargerImage, preparer } from './contour.js?v=1798062215';
+import { Scene, MATIERES, ANIMATIONS, LUMIERES, flouter } from './scene.js?v=1798062215';
+import * as X from './export.js?v=1798062215';
+import * as B from './banniere.js?v=1798062215';
+import { PLANS, LUEURS, VFX } from './cinema.js?v=1798062215';
 
 const $ = (s) => document.querySelector(s);
 const DEFAUT = { matiere: 'chrome', couleur: '#e9e9f2', coteLibre: false, coteCouleur: '#2a0f63', epaisseur: 28, biseau: 30, relief: 35, lumiere: 'zhaak', eclairage: 100, halo: 35, haloCouleur: '#8a3dff', ombre: 30,
@@ -14,7 +14,7 @@ const COMMUNS = ['t3d', 't3dpolice', 'retirer', 'tolerance'];
 const DEPART = { logo: DEFAUT, banniere: { ...DEFAUT, ...B.DEFAUT_B } };
 const CLE = 'studio3d-zhaak'; let mode = 'logo'; const etats = { logo: { ...DEPART.logo }, banniere: { ...DEPART.banniere } };
 try { const s = JSON.parse(localStorage.getItem(CLE)); for (const m in etats) { const v = s?.etats?.[m] ?? (m === 'logo' ? s : null); for (const k in DEPART[m]) if (typeof v?.[k] === typeof DEPART[m][k]) etats[m][k] = v[k]; } } catch { /* premier passage */ }
-{ const e = etats.banniere, m = e.modele; if (m !== B.STYLE) Object.assign(e, B.placer(B.STYLE, e.format), { modele: B.STYLE }, m === 'cinema' ? {} : { t1: '', t2: '' }); } // anciens styles remplaces
+{ const e = etats.banniere, m = e.modele; if (!B.MODELES[m]) Object.assign(e, B.placer(B.STYLE, e.format), { modele: B.STYLE }, m === 'cinema' ? {} : { t1: '', t2: '' }); } // anciens styles remplaces
 for (const e of Object.values(etats)) if (e.fond === 'image') e.fond = 'zhaak'; // l'image importee n'est pas gardee
 let r = etats.logo; const ban = () => mode === 'banniere';
 for (const m in etats) if (!MATIERES[etats[m].matiere]) etats[m].matiere = DEPART[m].matiere; if (!ANIMATIONS[r.animation]) r.animation = DEFAUT.animation; if (!LUMIERES[r.lumiere]) r.lumiere = DEFAUT.lumiere;
@@ -40,7 +40,8 @@ const mots = (k, nom, ex) => `<label class="champ" for="${k}"><span>${nom}</span
 const texte = (k, titre, ex) => `<div class="bloc"><h2 style="margin:0">${titre}</h2>${mots(k, 'Texte', ex)}${choix(k + 'police', Object.entries(B.POLICES).map(([v, p]) => [v, `<span style="font:${p.css[0]} 16px ${p.f}">${p.nom}</span>`]))}
     ${curseur(k + 'taille', 'Taille', 4, 70, ' %', 0.5)}${couleur(k + 'couleur', 'Couleur')}<div>${choix(k + 'effet', Object.entries(B.EFFETS))}</div>${curseur(k + 'x', 'Position horizontale', 0, 100, ' %')}${curseur(k + 'y', 'Position verticale', 0, 100, ' %')}</div>`;
 const PANNEAUX = {
-  Format: () => `<div><h2>Pour quel endroit ?</h2>${choix('format', Object.entries(B.FORMATS_B).map(([k, f]) => [k, `${f.nom}<br>${f.w} × ${f.h}`]))}</div><p class="aide" id="b-aide"></p>
+  Format: () => `<div><h2>Ambiance</h2>${choix('modele', Object.entries(B.MODELES).map(([k, m]) => [k, m.nom]))}<p class="aide">Un clic remet le rendu exact de l’ambiance. Tes textes sont gardés.</p></div>
+    <div><h2>Pour quel endroit ?</h2>${choix('format', Object.entries(B.FORMATS_B).map(([k, f]) => [k, `${f.nom}<br>${f.w} × ${f.h}`]))}</div><p class="aide" id="b-aide"></p>
     ${bascule('zones', 'Aperçu dans Discord')}<div id="b-nom">${mots('nomApercu', 'Nom affiché dans l’aperçu', 'Ton pseudo')}</div>
     ${bascule('logoVisible', 'Afficher le logo 3D')}<p class="aide">Glisse le logo ou un texte dans l’aperçu pour le déplacer. Le logo est le même que dans l’onglet Logo, mais chaque onglet a sa matière et sa lumière.</p>
     <button class="gros second" type="button" data-a="reset">Tout remettre à zéro</button>`,
@@ -108,6 +109,7 @@ function tailleSortie() { if (ban()) { const f = B.FORMATS_B[r.format] ?? B.FORM
 const PLACES = ['posX', 'posY', 'taille', 't1x', 't1y', 't1taille', 't2x', 't2y', 't2taille'];
 function changer(k, v) {
   r[k] = v; if (COMMUNS.includes(k)) for (const e of Object.values(etats)) e[k] = v;
+  if (k === 'modele') { Object.assign(r, B.placer(v, r.format), { angleX: 0, angleY: 0 }); t0 = performance.now(); pause(false); }
   if (k === 'matiere' && MATIERES[v].couleur) r.couleur = MATIERES[v].couleur;
   if (k === 'format' && ban()) { const n = B.placer(r.modele, v); for (const x of PLACES) if (x in n) r[x] = n[x]; }
   if (k === 'fond' && v === 'image' && !fondImage) $('#fichierFond').click();

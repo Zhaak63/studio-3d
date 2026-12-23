@@ -1,8 +1,8 @@
 // La scene 3D : logo extrude, matieres, lumieres, animations et composition 2D.
 import * as T from '../vendor/three.js';
-import { camera as cinema, LUEURS, echantillonner, effets } from './cinema.js';
-import { CAMERAS, echelle } from './banniere.js';
-import { tracer, etalerCouleurs, carteRelief, toile } from './contour.js';
+import { camera as cinema, LUEURS, echantillonner, effets } from './cinema.js?v=1798062215';
+import { CAMERAS, echelle } from './banniere.js?v=1798062215';
+import { tracer, etalerCouleurs, carteRelief, toile } from './contour.js?v=1798062215';
 
 export const MATIERES = {
   origine: { nom: 'Couleurs d’origine' },

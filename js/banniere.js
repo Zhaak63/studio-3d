@@ -1,5 +1,5 @@
 // Tout ce qui est propre aux bannieres Discord : formats, modeles, textes, decor et camera.
-import { finale } from './cinema.js';
+import { finale } from './cinema.js?v=1798062215';
 const tau = Math.PI * 2;
 
 /** w x h : taille du PNG et des videos. gif : largeur du GIF, la taille conseillee par Discord. */
@@ -26,6 +26,8 @@ export const CAMERAS = {
 
 /** Metal brosse violet sombre : lettres fines, halo discret, aucun aplat vif. */
 const SOMBRE = { matiere: 'noir', couleur: '#8d88a0', coteLibre: false, lumiere: 'zhaak', epaisseur: 12, biseau: 14, relief: 10, eclairage: 135, arete: 22, halo: 26, haloCouleur: '#6a35c9', fondA: '#3a1c78', fondB: '#050407', particules: 0, vignette: 60 };
+/** Acier sur noir, sans violet. */
+const ACIER = { ...SOMBRE, couleur: '#b9b9c4', lumiere: 'studio', eclairage: 120, arete: 0, halo: 10, haloCouleur: '#8a8aa0', fondA: '#26262e', fondB: '#050506' };
 export const STYLE = 'cinema-sombre';
 /** Reglages de depart de l'onglet Banniere. */
 export const DEFAUT_B = {
@@ -37,7 +39,8 @@ const calme = { grille: 0, particules: 0, rayons: 0, grain: 0, vignette: 0, repe
 const film = { ...calme, animation: 'fixe', camera: 'cinema', duree: 8, taille: 78, posX: 12, posY: -6, fond: 'motif', fondB: '#07040d', halo: 45, ombre: 0, arete: 80, lumiereTourne: true, vignette: 35, particules: 15, texteAnim: 'recul', t1police: 'duo', t1taille: 13, t1couleur: '#f1f1f1', t1x: 56, t1y: 88, t2police: 'droit', t2taille: 6, t2couleur: '#d9ccff', t2x: 56, t2y: 95 };
 /** Le style des bannieres : reglages de depart. */
 export const MODELES = {
-  [STYLE]: { nom: 'Cinéma', r: { ...film, lueur: 'respire', ...SOMBRE } },
+  [STYLE]: { nom: 'Violet sombre', r: { ...film, lueur: 'respire', ...SOMBRE } },
+  acier: { nom: 'Acier', r: { ...film, lueur: 'respire', ...ACIER } },
 };
 /** Echelle commune : en 16:9 la hauteur ne suffit pas, c'est la largeur qui limite. */
 export const echelle = (w, h) => Math.min(1, w * 480 / 1360 / h);
