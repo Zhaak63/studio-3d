@@ -170,7 +170,7 @@ async function exporter() {
   const transparent = s.fond === 'aucun' && s.sortie !== 'mp4';
   // Un GIF n'a pas de demi-transparence : ombre et halo y feraient une tache. Et un emoji doit remplir son cadre.
   if (s.sortie === 'gif' && transparent) s.halo = s.ombre = 0; if (s.sortie === 'gif' && X.GIFS[s.usage].grand) s.taille = Math.min(200, s.taille * 1.25); const noir = (c, a, b) => { c.fillStyle = '#000'; c.fillRect(0, 0, a, b); };
-  const o = { dessiner: (c, a, b, u) => scene.dessiner(c, a, b, u, s, s.fond === 'aucun' && s.sortie === 'mp4' ? noir : peindreFond), w, h, t: Math.min(1, t), duree: s.duree, fps: s.fps, format: s.sortie, usage: s.usage, transparent, suivi, stop: () => e.stop };
+  const o = { dessiner: (c, a, b, u) => scene.dessiner(c, a, b, u, s, s.fond === 'aucun' && s.sortie === 'mp4' ? noir : peindreFond), w, h, t: Math.min(1, t), duree: s.duree, fps: s.fps, format: s.sortie, usage: s.usage, pose: ANIMATIONS[s.animation].pose, transparent, suivi, stop: () => e.stop };
   try {
     const blob = s.sortie === 'png' ? await X.image(o) : s.sortie === 'gif' ? await X.gif(o) : s.sortie === 'zip' ? await X.sequence(o) : await X.video(o);
     if (resultat) URL.revokeObjectURL(resultat); resultat = URL.createObjectURL(blob); const nom = `logo-3d${s.sortie === 'gif' ? `-${s.usage}` : ''}.${s.sortie}`;

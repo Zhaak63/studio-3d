@@ -26,13 +26,15 @@ export async function video({ dessiner, w, h, duree, fps, format, transparent, s
 // Les limites de Discord, avec un peu de marge. `carre` impose un format 1:1, `fixe` une taille exacte.
 export const GIFS = {
   message: { nom: 'Message', cote: 480, max: 9.5e6, aide: 'Pour l’envoyer dans un salon. Toujours moins de 10 Mo.' },
-  avatar: { nom: 'Avatar', cote: 320, max: 7.5e6, carre: true, aide: 'Photo de profil animée, en carré. Il faut Nitro.' },
+  avatar: { nom: 'Avatar, serveur', cote: 320, max: 7.5e6, carre: true, aide: 'Photo de profil (avec Nitro) ou icône de serveur (boost niveau 1). Le logo est visible même sans passer la souris.' },
   emoji: { nom: 'Emoji', cote: 128, max: 250e3, carre: true, grand: true, aide: 'Moins de 256 Ko, en 128 × 128, logo agrandi. Mieux avec un fond transparent.' },
   sticker: { nom: 'Sticker', cote: 320, max: 500e3, carre: true, fixe: true, grand: true, aide: 'Moins de 512 Ko, en 320 × 320, logo agrandi. Mieux avec un fond transparent.' },
 };
 
 /** Cree le GIF, et recommence un cran plus leger tant qu'il depasse la limite. */
-export async function gif({ dessiner, w, h, duree, transparent, usage, suivi, stop }) {
+export async function gif({ dessiner: peindre, pose = 0, w, h, duree, transparent, usage, suivi, stop }) {
+  // Discord montre la premiere image tant qu'on ne survole pas : le GIF demarre donc sur le logo visible.
+  const dessiner = (ctx, a, b, t) => peindre(ctx, a, b, (t + pose) % 1);
   const L = await lib(); const but = GIFS[usage] ?? GIFS.message; const forme = but.carre ? [1, 1] : [w / Math.max(w, h), h / Math.max(w, h)];
   // Un cran = [duree d'une image en 1/100 s, couleurs, ecart de couleur ignore, taille].
   const crans = [[4, 255, 10, 1], [5, 255, 14, 1], [6, 192, 20, 1], [8, 128, 26, 1], [8, 96, 32, 0.85], [10, 64, 38, 0.75], [10, 48, 44, 0.65], [12, 32, 52, 0.55], [14, 24, 60, 0.45], [20, 16, 70, 0.4]];

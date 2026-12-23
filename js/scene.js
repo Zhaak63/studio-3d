@@ -19,7 +19,8 @@ const tau = Math.PI * 2;
 const doux = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - ((-2 * x + 2) ** 3) / 2);
 const rebond = (x) => { const c = 1.4; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
 const borne = (x) => Math.min(1, Math.max(0, x));
-/** t va de 0 a 1 sur la duree, f est l'intensite (1 = normal). Toutes bouclent sauf `entree`. */
+/** t va de 0 a 1 sur la duree, f est l'intensite (1 = normal). Toutes bouclent sauf `entree`.
+ *  pose : un instant ou le logo est bien visible, quand le debut est vide. */
 export const ANIMATIONS = {
   balance: { nom: 'Balancement', f: (t, f) => ({ ry: Math.sin(t * tau) * 0.55 * f, rx: Math.sin(t * tau * 2) * 0.06 * f }) },
   tour: { nom: 'Tour complet', f: (t) => ({ ry: t * tau }) },
@@ -28,8 +29,8 @@ export const ANIMATIONS = {
   orbite: { nom: 'Orbite', f: (t, f) => ({ ry: Math.cos(t * tau) * 0.42 * f, rx: Math.sin(t * tau) * 0.32 * f }) },
   flotte: { nom: 'Flottement', f: (t, f) => ({ y: Math.sin(t * tau) * 0.09 * f, rz: Math.sin(t * tau) * 0.035 * f, ry: Math.sin(t * tau + 1) * 0.2 * f }) },
   pulse: { nom: 'Pulsation', f: (t, f) => ({ s: 1 + (Math.exp(-(((t % 0.5) / 0.09 - 1) ** 2)) * 0.12) * f, ry: Math.sin(t * tau) * 0.18 * f }) },
-  boucle: { nom: 'Apparition', f: (t, f) => { const e = borne(t / 0.3), s = borne((1 - t) / 0.18); return { s: Math.max(0.0001, rebond(e) * doux(s)), ry: (1 - doux(e)) * -Math.PI * f + (1 - doux(s)) * Math.PI * 0.6 * f + Math.sin(borne((t - 0.3) / 0.52) * tau) * 0.14 * f }; } },
-  entree: { nom: 'Entrée (une fois)', unique: true, f: (t, f) => { const e = borne(t / 0.55); return { s: Math.max(0.0001, rebond(e)), ry: (1 - doux(e)) * -tau * Math.round(Math.max(1, f)) }; } },
+  boucle: { nom: 'Apparition', pose: 0.3, f: (t, f) => { const e = borne(t / 0.3), s = borne((1 - t) / 0.18); return { s: Math.max(0.0001, rebond(e) * doux(s)), ry: (1 - doux(e)) * -Math.PI * f + (1 - doux(s)) * Math.PI * 0.6 * f + Math.sin(borne((t - 0.3) / 0.52) * tau) * 0.14 * f }; } },
+  entree: { nom: 'Entrée (une fois)', unique: true, pose: 0.9, f: (t, f) => { const e = borne(t / 0.55); return { s: Math.max(0.0001, rebond(e)), ry: (1 - doux(e)) * -tau * Math.round(Math.max(1, f)) }; } },
   fixe: { nom: 'Immobile', f: () => ({}) },
 };
 
