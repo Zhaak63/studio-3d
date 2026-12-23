@@ -14,6 +14,7 @@ const COMMUNS = ['t3d', 't3dpolice', 'matiere', 'couleur', 'coteLibre', 'coteCou
 const DEPART = { logo: DEFAUT, banniere: { ...DEFAUT, ...B.DEFAUT_B } };
 const CLE = 'studio3d-zhaak'; let mode = 'logo'; const etats = { logo: { ...DEPART.logo }, banniere: { ...DEPART.banniere } };
 try { const s = JSON.parse(localStorage.getItem(CLE)); for (const m in etats) { const v = s?.etats?.[m] ?? (m === 'logo' ? s : null); for (const k in DEPART[m]) if (typeof v?.[k] === typeof DEPART[m][k]) etats[m][k] = v[k]; } } catch { /* premier passage */ }
+if (etats.banniere.modele !== 'cinema') Object.assign(etats.banniere, B.placer('cinema', etats.banniere.format), { modele: 'cinema', t1: '', t2: '' }); // anciens styles retires
 for (const e of Object.values(etats)) if (e.fond === 'image') e.fond = 'zhaak'; // l'image importee n'est pas gardee
 let r = etats.logo; const ban = () => mode === 'banniere';
 if (!MATIERES[r.matiere]) r.matiere = DEFAUT.matiere; if (!ANIMATIONS[r.animation]) r.animation = DEFAUT.animation; if (!LUMIERES[r.lumiere]) r.lumiere = DEFAUT.lumiere;
@@ -39,8 +40,7 @@ const mots = (k, nom, ex) => `<label class="champ" for="${k}"><span>${nom}</span
 const texte = (k, titre, ex) => `<div class="bloc"><h2 style="margin:0">${titre}</h2>${mots(k, 'Texte', ex)}${choix(k + 'police', Object.entries(B.POLICES).map(([v, p]) => [v, `<span style="font:${p.css[0]} 16px ${p.f}">${p.nom}</span>`]))}
     ${curseur(k + 'taille', 'Taille', 4, 70, ' %', 0.5)}${couleur(k + 'couleur', 'Couleur')}<div>${choix(k + 'effet', Object.entries(B.EFFETS))}</div>${curseur(k + 'x', 'Position horizontale', 0, 100, ' %')}${curseur(k + 'y', 'Position verticale', 0, 100, ' %')}</div>`;
 const PANNEAUX = {
-  Modèle: () => `<div><h2>Pour quel endroit ?</h2>${choix('format', Object.entries(B.FORMATS_B).map(([k, f]) => [k, `${f.nom}<br>${f.w} × ${f.h}`]))}</div><p class="aide" id="b-aide"></p>
-    <div><h2>Style</h2>${choix('modele', Object.entries(B.MODELES).map(([k, m]) => [k, m.nom]))}</div>
+  Format: () => `<div><h2>Pour quel endroit ?</h2>${choix('format', Object.entries(B.FORMATS_B).map(([k, f]) => [k, `${f.nom}<br>${f.w} × ${f.h}`]))}</div><p class="aide" id="b-aide"></p>
     ${bascule('zones', 'Aperçu dans Discord')}<div id="b-nom">${mots('nomApercu', 'Nom affiché dans l’aperçu', 'Ton pseudo')}</div>
     ${bascule('logoVisible', 'Afficher le logo 3D')}<p class="aide">Glisse le logo ou un texte dans l’aperçu pour le déplacer. Le logo, sa matière et sa lumière sont les mêmes que dans l’onglet Logo.</p>
     <button class="gros second" type="button" data-a="reset">Tout remettre à zéro</button>`,
@@ -108,7 +108,7 @@ function tailleSortie() { if (ban()) { const f = B.FORMATS_B[r.format] ?? B.FORM
 const PLACES = ['posX', 'posY', 'taille', 't1x', 't1y', 't1taille', 't2x', 't2y', 't2taille'];
 function changer(k, v) {
   r[k] = v; if (COMMUNS.includes(k)) for (const e of Object.values(etats)) e[k] = v;
-  if (k === 'modele') { const m = B.MODELES[v]; Object.assign(r, B.placer(v, r.format)); if (m.vide) r.t1 = r.t2 = ''; else ['t1', 't2'].forEach((x, i) => { if (!r[x].trim() || Object.values(B.MODELES).some((o) => o.ex?.[i] === r[x])) r[x] = m.ex[i]; }); } if (k === 'matiere' && MATIERES[v].couleur) for (const e of Object.values(etats)) e.couleur = MATIERES[v].couleur;
+  if (k === 'matiere' && MATIERES[v].couleur) for (const e of Object.values(etats)) e.couleur = MATIERES[v].couleur;
   if (k === 'format' && ban()) { const n = B.placer(r.modele, v); for (const x of PLACES) if (x in n) r[x] = n[x]; }
   if (k === 'fond' && v === 'image' && !fondImage) $('#fichierFond').click();
   if (k === 'retirer' || k === 'tolerance') { clearTimeout(changer.t); changer.t = setTimeout(refaireLogo, 150); }
@@ -238,7 +238,7 @@ function zones() {
 function passer(m) {
   if (exportEnCours) { dire('Attends la fin de l’export, ou annule-le.'); return; }
   mode = m; r = etats[m]; document.body.classList.toggle('banniere', ban()); for (const a of document.querySelectorAll('#modes a')) if (a.hash === `#${m}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  onglets.forEach((b, i) => { b.hidden = !ban() && ['Modèle', 'Textes'].includes(NOMS[i]); }); onglet(ouvert[m]); $('#resultat').replaceChildren(); vue.setAttribute('aria-label', ban() ? 'Aperçu de la bannière. Glisse un élément pour le déplacer.' : 'Aperçu du logo en 3D. Glisse pour le tourner.');
+  onglets.forEach((b, i) => { b.hidden = !ban() && ['Format', 'Textes'].includes(NOMS[i]); }); onglet(ouvert[m]); $('#resultat').replaceChildren(); vue.setAttribute('aria-label', ban() ? 'Aperçu de la bannière. Glisse un élément pour le déplacer.' : 'Aperçu du logo en 3D. Glisse pour le tourner.');
   fondCache = null; t0 = performance.now() - t * r.duree * 1000; cadrer(); afficher();
 }
 const lireHash = () => passer(location.hash === '#banniere' ? 'banniere' : 'logo');

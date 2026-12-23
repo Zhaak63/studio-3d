@@ -32,25 +32,17 @@ export const DEFAUT_B = {
 };
 const calme = { grille: 0, particules: 0, rayons: 0, grain: 0, vignette: 0, reperes: false, texteAnim: 'aucune', aligne: 'center', t1effet: 'aucun', t2effet: 'aucun', logoVisible: true, decoCouleur: '#ffffff', fondFlou: 0, fondSombre: 0, fondZoom: 100, animation: 'balance', intensite: 60, posY: 0, halo: 35, ombre: 30, haloCouleur: '#8a3dff', duree: 4, arete: 0, lueur: 'continue', lumiereTourne: false, vfx: 'aucun' };
 const film = { ...calme, animation: 'fixe', camera: 'cinema', duree: 8, taille: 78, posX: 12, posY: -6, fond: 'motif', fondB: '#07040d', halo: 45, ombre: 0, arete: 80, lumiereTourne: true, vignette: 35, particules: 15, texteAnim: 'recul', t1police: 'duo', t1taille: 13, t1couleur: '#f1f1f1', t1x: 56, t1y: 88, t2police: 'droit', t2taille: 6, t2couleur: '#d9ccff', t2x: 56, t2y: 95 };
-/** Un modele place les elements. Les mots deja ecrits sont gardes, sinon on met ceux de l'exemple. */
+/** Le style des bannieres : reglages de depart. */
 export const MODELES = {
   cinema: { nom: 'Cinéma', r: { ...film, fondA: '#7a2bff', haloCouleur: '#8a3dff', lueur: 'respire' }, vide: true },
-  orage: { nom: 'Cinéma orage', r: { ...film, fondA: '#1f5bff', haloCouleur: '#3d7bff', lueur: 'flash', vfx: 'tempete', vfxCouleur: '#8fc0ff', vfxForce: 70 }, vide: true },
-  braise: { nom: 'Cinéma braise', r: { ...film, fondA: '#ff2a1f', haloCouleur: '#ff2438', lueur: 'coeur', vfx: 'etincelles', vfxCouleur: '#ff9a4a', vfxForce: 60 }, vide: true },
-  signature: { nom: 'Signature', r: { ...calme, fond: 'zhaak', taille: 62, posX: 0, posY: -1, reperes: true, particules: 25, vignette: 20, camera: 'zoom', camForce: 50 }, vide: true },
-  pseudo: { nom: 'Logo et pseudo', r: { ...calme, fond: 'zhaak', taille: 46, posX: 71, posY: -4, aligne: 'left', t1police: 'duo', t1taille: 25, t1couleur: '#f1f1f1', t1x: 36.5, t1y: 39, t2police: 'droit', t2taille: 7, t2couleur: '#d9ccff', t2x: 37.5, t2y: 60, particules: 35, vignette: 25, camera: 'travelling', camForce: 40 }, ex: ['Zhaak', 'Développeur & Designer'] },
-  titre: { nom: 'Grand titre', r: { ...calme, fond: 'aurore', fondA: '#7a35f2', fondB: '#12061f', logoVisible: false, t1police: 'affiche', t1taille: 42, t1couleur: '#ffffff', t1x: 64, t1y: 42, t2police: 'droit', t2taille: 9, t2couleur: '#e0d0ff', t2x: 64, t2y: 73, texteAnim: 'brille', grain: 25, camera: 'aucune' }, ex: ['ZHAAK', 'discord.gg/zhaak'] },
-  live: { nom: 'En live', r: { ...calme, fond: 'aurore', fondA: '#ff2f6d', fondB: '#1d0630', taille: 44, posX: 72, posY: -4, aligne: 'left', t1police: 'techno', t1taille: 18, t1couleur: '#ffffff', t1x: 37, t1y: 38, t1effet: 'lueur', t2police: 'droit', t2taille: 9, t2couleur: '#ffd3e0', t2x: 37.5, t2y: 61, rayons: 45, particules: 30, texteAnim: 'flotte', camera: 'derive', camForce: 40, animation: 'pulse' }, ex: ['EN LIVE', 'twitch.tv/ta-chaine'] },
-  neon: { nom: 'Néon', r: { ...calme, fond: 'uni', fondA: '#07030f', taille: 44, posX: 72, posY: -4, aligne: 'left', t1police: 'techno', t1taille: 19, t1couleur: '#b48cff', t1x: 37, t1y: 38, t1effet: 'contour', t2police: 'techno', t2taille: 5.8, t2couleur: '#5ee7ff', t2x: 37.5, t2y: 61, t2effet: 'lueur', grille: 45, particules: 40, vignette: 45, decoCouleur: '#8f5bff', camera: 'zoom', camForce: 60, animation: 'orbite' }, ex: ['ZHAAK', 'GAMING · DEV · DESIGN'] },
-  epure: { nom: 'Épuré', r: { ...calme, fond: 'degrade', fondA: '#1a1030', fondB: '#07040d', fondAngle: 120, taille: 44, posX: 72, aligne: 'left', t1police: 'fin', t1taille: 23, t1couleur: '#f1f1f1', t1x: 37, t1y: 41, t2police: 'droit', t2taille: 7.5, t2couleur: '#a99bc4', t2x: 37.5, t2y: 61, grain: 30, camera: 'aucune', animation: 'flotte' }, ex: ['Zhaak', 'hugoprch.fr'] },
 };
 /** Echelle commune : en 16:9 la hauteur ne suffit pas, c'est la largeur qui limite. */
 export const echelle = (w, h) => Math.min(1, w * 480 / 1360 / h);
 /** Place un modele. Hors du profil, pas d'avatar a eviter : on utilise toute la largeur. */
 export function placer(modele, format) {
-  const r = { ...(MODELES[modele] ?? MODELES.signature).r }; if (format === 'profil') return r; const n = (v, k) => Math.round(v * k * 2) / 2;
+  const r = { ...(MODELES[modele] ?? MODELES.cinema).r }; if (format === 'profil') return r; const n = (v, k) => Math.round(v * k * 2) / 2;
   if (r.aligne === 'left') Object.assign(r, { t1x: 7, t2x: 7.5, posX: 56, taille: n(r.taille, 1.4), t1taille: n(r.t1taille, 1.35), t2taille: n(r.t2taille, 1.35) }); else if (r.t1x) Object.assign(r, { t1x: 50, t2x: 50, t1taille: n(r.t1taille, 1.15) });
-  if (modele === 'signature') r.taille = 76; if (r.camera === 'cinema') Object.assign(r, { posX: 0, posY: format === 'serveur' ? 8 : 0, taille: 96 }); return r;
+  if (r.camera === 'cinema') Object.assign(r, { posX: 0, posY: format === 'serveur' ? 8 : 0, taille: 96 }); return r;
 }
 /** Fond de cinema : une lueur, et la silhouette du logo repetee tres discretement. */
 export function motif(ctx, w, h, t, a, b, logo, eclat) {

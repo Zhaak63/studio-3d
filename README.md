@@ -23,7 +23,7 @@ Il n'y a rien à compiler.
 
 - `js/contour.js` : lecture du logo et tracé des contours
 - `js/scene.js` : matières, lumières, animations (une ligne = une animation)
-- `js/banniere.js` : formats, modèles, textes et décors des bannières
+- `js/banniere.js` : formats, textes et décors des bannières
 - `js/cinema.js` : plans de caméra, lueurs et effets animés
 - `js/export.js` : création des fichiers
 - `js/app.js` : interface
