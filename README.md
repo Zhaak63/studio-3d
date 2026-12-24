@@ -1,4 +1,4 @@
-# Studio 3D Zhaak
+# Zhaak Kit
 
 Mets ton logo en 3D, anime-le, ajoute ton fond et télécharge-le. Gratuit, sans filigrane, et tout reste sur ton appareil.
 

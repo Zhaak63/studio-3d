@@ -10,6 +10,7 @@ const OUTILS = {
   polices: ['Poli', 'ces', 'La mise en forme de Discord, et 21 polices pour tes pseudos et tes messages.'],
   dates: ['Da', 'tes', 'Chacun voit la date dans sa langue et à son heure.'],
   invitation: ['Invitation', ' de bot', 'Coche les permissions, copie le lien.'],
+  mentions: ['Mentions', ' légales', 'Qui fait ce site, ce qu’il fait de tes données, et ce que tu peux faire de tes créations.'],
   images: ['Images', ' d’un serveur', 'Récupère emojis, stickers, icônes de rôles et bannière, un par un ou en ZIP.'],
 };
 const $ = (s) => document.querySelector(s);
@@ -21,9 +22,11 @@ async function montrer() {
     if (a.hash !== `#${cible}`) { a.removeAttribute('aria-current'); continue; }
     a.setAttribute('aria-current', 'page'); const m = $('#modes'); m.scrollLeft = a.offsetLeft - (m.clientWidth - a.offsetWidth) / 2;
   }
-  document.title = o ? `${o[0]}${o[1]} · Studio Zhaak` : 'Studio 3D Zhaak';
+  document.title = o ? `${o[0]}${o[1]} · Zhaak Kit` : `${nom === 'banniere' ? 'Bannière' : 'Logo 3D'} · Zhaak Kit`;
   if (!o) return;
   $('#outils-nom').innerHTML = `<b>${o[0]}</b><i>${o[1]}</i>`; $('#outils-aide').textContent = o[2]; $('#outils').scrollTop = 0;
-  try { module ??= import('./outils.js?v=1798109943'); (await module).ouvrir(nom); } catch (e) { module = null; $('#outils-corps').textContent = 'Cet outil n’a pas pu se charger. Recharge la page.'; console.error(e); }
+  const legal = nom === 'mentions'; $('#mentions').hidden = !legal; $('#outils-corps').hidden = legal; if (legal) { if (location.hash.endsWith('?donnees')) $('#donnees').scrollIntoView(); return; }
+  try { module ??= import('./outils.js?v=1798110440'); (await module).ouvrir(nom); } catch (e) { module = null; $('#outils-corps').textContent = 'Cet outil n’a pas pu se charger. Recharge la page.'; console.error(e); }
 }
+for (const x of document.querySelectorAll('#an, .an')) x.textContent = new Date().getFullYear();
 addEventListener('hashchange', montrer); montrer();
