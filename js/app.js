@@ -1,9 +1,9 @@
 // L'interface : reglages, import, lecture et exports.
-import { chargerImage, preparer } from './contour.js?v=1798063450';
-import { Scene, MATIERES, ANIMATIONS, LUMIERES, flouter } from './scene.js?v=1798063450';
-import * as X from './export.js?v=1798063450';
-import * as B from './banniere.js?v=1798063450';
-import { PLANS, LUEURS, VFX, DEPART_CINEMA } from './cinema.js?v=1798063450';
+import { chargerImage, preparer } from './contour.js?v=1798109943';
+import { Scene, MATIERES, ANIMATIONS, LUMIERES, flouter } from './scene.js?v=1798109943';
+import * as X from './export.js?v=1798109943';
+import * as B from './banniere.js?v=1798109943';
+import { PLANS, LUEURS, VFX, DEPART_CINEMA } from './cinema.js?v=1798109943';
 
 const $ = (s) => document.querySelector(s);
 const DEFAUT = { matiere: 'chrome', couleur: '#e9e9f2', coteLibre: false, coteCouleur: '#2a0f63', epaisseur: 28, biseau: 30, relief: 35, lumiere: 'zhaak', eclairage: 100, halo: 35, haloCouleur: '#8a3dff', ombre: 30,
@@ -184,7 +184,7 @@ function cadrer() {
 }
 function pause(p) { if (enPause && !p) t0 = performance.now() - t * r.duree * 1000; enPause = p; $('#jouer').classList.toggle('pause', p); $('#jouer').setAttribute('aria-label', p ? 'Lire l’animation' : 'Mettre en pause'); sale = true; }
 function tour() {
-  requestAnimationFrame(tour); if (exportEnCours || document.hidden) return;
+  requestAnimationFrame(tour); if (exportEnCours || document.hidden || document.body.classList.contains('outil')) return;
   if (!enPause) { t = (performance.now() - t0) / 1000 / r.duree; if (t >= (ANIMATIONS[r.animation].unique ? 1.4 : 1)) { t0 = performance.now(); t = 0; } sale = true; }
   if (!sale) return; sale = false; const u = Math.min(1, Math.max(0, t));
   boites = scene.dessiner(ctx, vue.width, vue.height, u, r, peindreFond, peindreDevant); $('#temps').value = u * 1000; $('#temps').style.setProperty('--p', `${u * 100}%`);
@@ -192,7 +192,7 @@ function tour() {
 $('#jouer').onclick = () => pause(!enPause);
 $('#temps').oninput = (e) => { t = e.target.value / 1000; pause(true); };
 $('#recentrer').onclick = () => { if (ban()) { const n = B.placer(r.modele, r.format); for (const x of PLACES) r[x] = n[x] ?? B.DEFAUT_B[x]; r.angleX = r.angleY = 0; afficher(); garder(); sale = true; return; } r.angleX = r.angleY = r.posX = r.posY = 0; r.taille = 100; afficher(); garder(); sale = true; };
-addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|BUTTON|A/.test(e.target.tagName)) { e.preventDefault(); pause(!enPause); } });
+addEventListener('keydown', (e) => { if (e.code === 'Space' && !document.body.classList.contains('outil') && !/INPUT|BUTTON|A/.test(e.target.tagName)) { e.preventDefault(); pause(!enPause); } });
 let prise = null;
 vue.onpointerdown = (e) => { vue.setPointerCapture(e.pointerId); prise = [e.clientX, e.clientY, r.angleX, r.angleY];
   if (ban()) { const b = vue.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * vue.width, y = (e.clientY - b.top) / b.height * vue.height; const k = ['t1', 't2'].find((n) => { const z = boites?.[n]; return z && x >= z[0] - 8 && x <= z[0] + z[2] + 8 && y >= z[1] && y <= z[1] + z[3]; }); prise = { x: e.clientX, y: e.clientY, k, a: k ? r[k + 'x'] : r.posX, b: k ? r[k + 'y'] : r.posY }; } };
@@ -240,11 +240,11 @@ function zones() {
 /** Change d'onglet principal. Chaque onglet retrouve ses reglages et sa derniere page ouverte. */
 function passer(m) {
   if (exportEnCours) { dire('Attends la fin de l’export, ou annule-le.'); return; }
-  mode = m; r = etats[m]; document.body.classList.toggle('banniere', ban()); for (const a of document.querySelectorAll('#modes a')) if (a.hash === `#${m}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  mode = m; r = etats[m]; document.body.classList.toggle('banniere', ban());
   onglets.forEach((b, i) => { b.hidden = !ban() && ['Format', 'Textes'].includes(NOMS[i]); }); onglet(ouvert[m]); $('#resultat').replaceChildren(); vue.setAttribute('aria-label', ban() ? 'Aperçu de la bannière. Glisse un élément pour le déplacer.' : 'Aperçu du logo en 3D. Glisse pour le tourner.');
   fondCache = null; t0 = performance.now() - t * r.duree * 1000; cadrer(); afficher();
 }
-const lireHash = () => passer(location.hash === '#banniere' ? 'banniere' : 'logo');
+const lireHash = () => { if (scene.formes && document.body.classList.contains('outil')) return; passer(location.hash === '#banniere' ? 'banniere' : 'logo'); };
 new ResizeObserver(cadrer).observe($('#cadre')); lireHash(); pause(enPause); addEventListener('hashchange', lireHash); B.chargerPolices().then(() => { sale = true; });
 const local = async (u, nom) => { const b = await (await fetch(u)).blob(); return chargerImage(new File([b], nom, { type: nom.endsWith('svg') ? 'image/svg+xml' : 'image/jpeg' })); };
 local('assets/fond-zhaak.jpg', 'fond.jpg').then((i) => { fondZhaak = i; sale = true; }).catch(() => null);

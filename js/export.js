@@ -1,5 +1,5 @@
 // Les exports, image par image : rien n'est capture en temps reel, donc aucune saccade.
-import { toile } from './contour.js?v=1798063450';
+import { toile } from './contour.js?v=1798109943';
 const lib = () => import('../vendor/export.js');
 const pair = (n) => Math.round(n / 2) * 2;
 const attendre = () => new Promise((r) => setTimeout(r));

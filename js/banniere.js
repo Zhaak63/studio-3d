@@ -1,5 +1,5 @@
 // Tout ce qui est propre aux bannieres Discord : formats, modeles, textes, decor et camera.
-import { finale } from './cinema.js?v=1798063450';
+import { finale } from './cinema.js?v=1798109943';
 const tau = Math.PI * 2;
 
 /** w x h : taille du PNG et des videos. gif : largeur du GIF, la taille conseillee par Discord. */

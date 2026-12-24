@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <title>Studio 3D Zhaak</title>
-<meta name="claude:search" content="Studio 3D gratuit avec deux onglets : transformer un logo en objet 3D animé, et créer des bannières Discord animées avec ce logo, des textes et un décor. On importe un logo PNG ou SVG et une image de fond, on choisit matière, lumière et animation, puis on exporte en MP4, WebM transparent, GIF ou PNG. Interface sombre et violette aux repères en pointillés.">
-<meta name="description" content="Mets ton logo en 3D, anime-le et crée tes bannières Discord. Gratuit, sans filigrane, tout reste sur ton appareil.">
+<meta name="claude:search" content="Studio gratuit pour Discord : logo 3D animé, bannières animées, icônes de rôles, créateur de messages et d’embeds, texte coloré ANSI, polices Unicode, horodatages, lien d’invitation de bot et téléchargement des images d’un serveur. On importe un logo PNG ou SVG et une image de fond, on choisit matière, lumière et animation, puis on exporte en MP4, WebM transparent, GIF ou PNG. Interface sombre et violette aux repères en pointillés.">
+<meta name="description" content="Logo 3D, bannières animées et outils Discord : icônes de rôles, messages, texte coloré, dates, invitations. Gratuit et sans filigrane.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08050f">
 <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=1798063450">
+<link rel="stylesheet" href="style.css?v=1798109943">
+<link rel="stylesheet" href="outils.css?v=1798109943">
 </head>
 <body>
 <header>
   <a class="marque" href="https://hugoprch.fr" aria-label="Zhaak, vers hugoprch.fr"><img src="assets/logo-zhaak.svg" alt="Zhaak" width="74" height="34"></a>
   <h1><b>Studio</b> <i>3D</i></h1>
-  <div id="modes" role="navigation" aria-label="Outils"><a href="#logo" aria-current="page">Logo</a><a href="#banniere">Bannière</a></div>
+  <div id="modes" role="navigation" aria-label="Outils"><a href="#logo" aria-current="page">Logo</a><a href="#banniere">Bannière</a><span></span><a href="#icone">Icône de rôle</a><a href="#message">Message</a><a href="#couleur">Texte coloré</a><a href="#polices">Polices</a><a href="#dates">Dates</a><a href="#invitation">Invitation</a><a href="#images">Images</a></div>
   <a class="lien" href="https://discord.gg/zhaak">discord.gg/zhaak</a>
 </header>
 
@@ -40,10 +41,15 @@
     <div id="panneaux"></div>
   </aside>
 </main>
+<div id="outils" hidden>
+  <div class="titre"><i class="x a"></i><i class="x b"></i><i class="x c"></i><i class="x e"></i><h2 id="outils-nom"></h2><p id="outils-aide"></p></div>
+  <div id="outils-corps"><p class="aide">Chargement…</p></div>
+</div>
 <input type="file" id="fichierLogo" accept=".svg,.png,.webp,.jpg,.jpeg,image/*" hidden>
 <input type="file" id="fichierFond" accept="image/*" hidden>
 <div id="message" role="status" aria-live="polite"></div>
 <noscript>Le studio a besoin de JavaScript.</noscript>
-<script type="module" src="js/app.js?v=1798063450"></script>
+<script type="module" src="js/onglets.js?v=1798109943"></script>
+<script type="module" src="js/app.js?v=1798109943"></script>
 </body>
 </html>
