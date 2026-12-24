@@ -8,14 +8,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08050f">
 <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=1798110440">
-<link rel="stylesheet" href="outils.css?v=1798110440">
+<link rel="stylesheet" href="style.css?v=1798111315">
+<link rel="stylesheet" href="outils.css?v=1798111315">
+<link rel="stylesheet" href="accueil.css?v=1798111315">
 </head>
 <body>
 <header>
-  <a class="marque" href="https://hugoprch.fr" aria-label="Zhaak, vers hugoprch.fr"><img src="assets/logo-zhaak.svg" alt="Zhaak" width="74" height="34"></a>
-  <h1 aria-label="Zhaak Kit"><b>Kit</b></h1>
-  <div id="modes" role="navigation" aria-label="Outils"><a href="#logo" aria-current="page">Logo</a><a href="#banniere">Bannière</a><span></span><a href="#icone">Icône de rôle</a><a href="#message">Message</a><a href="#couleur">Texte coloré</a><a href="#polices">Polices</a><a href="#dates">Dates</a><a href="#invitation">Invitation</a><a href="#images">Images</a></div>
+  <a class="marque" href="#accueil" aria-label="Accueil de Zhaak Kit"><img src="assets/logo-zhaak.svg" alt="Zhaak" width="74" height="34"></a>
+  <h1 aria-label="Zhaak Kit"><a href="#accueil" tabindex="-1"><b>Kit</b></a></h1>
+  <div id="modes" role="navigation" aria-label="Outils"><a href="#logo">Logo</a><a href="#banniere">Bannière</a><span></span><a href="#icone">Icône de rôle</a><a href="#message">Message</a><a href="#couleur">Texte coloré</a><a href="#polices">Polices</a><a href="#dates">Dates</a><a href="#invitation">Invitation</a><a href="#images">Images</a></div>
   <a class="lien" href="https://hugoprch.fr">hugoprch.fr</a>
 </header>
 
@@ -44,7 +45,29 @@
 <div id="outils" hidden>
   <div class="titre"><i class="x a"></i><i class="x b"></i><i class="x c"></i><i class="x e"></i><h2 id="outils-nom"></h2><p id="outils-aide"></p></div>
   <div id="outils-corps"><p class="aide">Chargement…</p></div>
-  <article id="mentions" hidden>
+  <section id="accueil" hidden>
+    <div class="heros">
+      <a class="film" href="#banniere" aria-label="Ouvrir l’outil Bannière"><video src="assets/accueil/banniere.mp4" poster="assets/accueil/banniere.jpg" width="1360" height="480" muted loop playsinline preload="metadata" aria-hidden="true"></video><i class="v" style="left:0"></i><i class="v" style="left:100%"></i><span class="hach g"></span><span class="hach d"></span><i class="x a"></i><i class="x b"></i><i class="x c"></i><i class="x e"></i></a>
+      <div class="dire">
+        <h2><b>Ton Discord,</b>à ton image</h2>
+        <div><p>Anime ta bannière, mets ton logo en 3D, soigne tes messages. Neuf outils gratuits, sans compte et sans filigrane.</p>
+        <div class="bts"><button type="button" id="mon-logo">Mettre mon logo en 3D</button><a href="#banniere">Faire une bannière</a></div></div>
+      </div>
+    </div>
+    <h3 class="suite"><b>Et tout le reste</b> de ton serveur</h3>
+    <div class="tuiles">
+      <a class="tuile t7 t-logo" href="#logo"><h4>Logo 3D</h4><p>Dépose un SVG ou un PNG. Chrome, or ou néon, puis export en vidéo ou en GIF.</p><img src="assets/accueil/logo.webp" alt="" loading="lazy"></a>
+      <a class="tuile t5" href="#message"><h4>Message</h4><p>Compose tes embeds et tes boutons, et vois le résultat avant d’envoyer.</p><div class="vu" aria-hidden="true"><div class="msg"><strong>Soirée jeu vendredi</strong>On se retrouve en vocal à <b>21 h</b>.<small>Tout le monde est le bienvenu.</small></div><div class="btd"><span>Je participe</span><span>Voir le programme</span></div></div></a>
+      <a class="tuile t12 t-icone" href="#icone"><div><h4>Icône de rôle</h4><p>Plus de 1 500 symboles, ou ton image. Prête à la bonne taille.</p></div><div class="icones"><img src="assets/accueil/ic0.webp" alt="" width="192" height="192" loading="lazy"><img src="assets/accueil/ic1.webp" alt="" width="192" height="192" loading="lazy"><img src="assets/accueil/ic2.webp" alt="" width="192" height="192" loading="lazy"><img src="assets/accueil/ic3.webp" alt="" width="192" height="192" loading="lazy"><img src="assets/accueil/ic4.webp" alt="" width="192" height="192" loading="lazy"><img src="assets/accueil/ic5.webp" alt="" width="192" height="192" loading="lazy"></div></a>
+      <a class="tuile" href="#couleur"><h4>Texte coloré</h4><p>De la couleur dans un message, sans bot.</p><div class="vu" aria-hidden="true"><div class="ansi"><span class="r">Rouge</span> <span class="b">Bleu</span> <span class="j">Jaune</span><br><span class="p">Rose</span> <span class="f"> et un fond </span></div></div></a>
+      <a class="tuile" href="#polices"><h4>Polices</h4><p>21 styles pour ton pseudo et tes salons.</p><div class="vu pol" aria-hidden="true"><span>𝒁𝒉𝒂𝒂𝒌 𝑲𝒊𝒕</span><span>𝓩𝓱𝓪𝓪𝓴 𝓚𝓲𝓽</span><span>ℤ𝕙𝕒𝕒𝕜 𝕂𝕚𝕥</span><span>𝖅𝖍𝖆𝖆𝖐 𝕶𝖎𝖙</span></div></a>
+      <a class="tuile t-dates" href="#dates"><h4>Dates</h4><p>Un seul message, et chacun lit son heure.</p><div class="vu" aria-hidden="true"><dl class="hrs"><dt>Paris</dt><dd data-tz="Europe/Paris"></dd><dt>Montréal</dt><dd data-tz="America/Toronto"></dd><dt>La Réunion</dt><dd data-tz="Indian/Reunion"></dd></dl></div></a>
+      <a class="tuile t5" href="#invitation"><h4>Invitation de bot</h4><p>Coche ce que ton bot a le droit de faire, copie le lien.</p><div class="vu perm" aria-hidden="true"><span>Envoyer des messages<i></i></span><span>Gérer les rôles<i></i></span><span class="non">Administrateur<i></i></span></div></a>
+      <a class="tuile t7" href="#images"><h4>Images d’un serveur</h4><p>Emojis, stickers, icônes et bannière, un par un ou d’un coup.</p><div class="vu" aria-hidden="true"><div class="fich"><span><img src="assets/accueil/ic0.webp" alt="">couronne</span><span><img src="assets/accueil/ic1.webp" alt="">staff</span><span><img src="assets/accueil/ic2.webp" alt="">épée</span><span><img src="assets/accueil/ic3.webp" alt="">éclair</span><span><img src="assets/accueil/ic4.webp" alt="">manette</span><span><img src="assets/accueil/ic5.webp" alt="">musique</span></div><div class="zip">6 images dans un seul fichier ZIP</div></div></a>
+    </div>
+    <div class="depose">Dépose ton logo ici</div>
+  </section>
+  <article id="legal" hidden>
     <h3>Éditeur du site</h3>
     <p>Zhaak Kit est un projet personnel, gratuit et sans publicité, édité à titre non professionnel par Hugo, alias Zhaak, en Auvergne (France), qui est aussi responsable de la publication.<br>Contact : <a href="mailto:hugoprch63@gmail.com">hugoprch63@gmail.com</a>, ou par <a href="https://hugoprch.fr">hugoprch.fr</a>.</p>
     <h3>Hébergeur</h3>
@@ -86,7 +109,7 @@
 <input type="file" id="fichierFond" accept="image/*" hidden>
 <div id="message" role="status" aria-live="polite"></div>
 <noscript>Zhaak Kit a besoin de JavaScript.</noscript>
-<script type="module" src="js/onglets.js?v=1798110440"></script>
-<script type="module" src="js/app.js?v=1798110440"></script>
+<script type="module" src="js/onglets.js?v=1798111315"></script>
+<script type="module" src="js/app.js?v=1798111315"></script>
 </body>
 </html>

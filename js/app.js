@@ -1,9 +1,9 @@
 // L'interface : reglages, import, lecture et exports.
-import { chargerImage, preparer } from './contour.js?v=1798110440';
-import { Scene, MATIERES, ANIMATIONS, LUMIERES, flouter } from './scene.js?v=1798110440';
-import * as X from './export.js?v=1798110440';
-import * as B from './banniere.js?v=1798110440';
-import { PLANS, LUEURS, VFX, DEPART_CINEMA } from './cinema.js?v=1798110440';
+import { chargerImage, preparer } from './contour.js?v=1798111315';
+import { Scene, MATIERES, ANIMATIONS, LUMIERES, flouter } from './scene.js?v=1798111315';
+import * as X from './export.js?v=1798111315';
+import * as B from './banniere.js?v=1798111315';
+import { PLANS, LUEURS, VFX, DEPART_CINEMA } from './cinema.js?v=1798111315';
 
 const $ = (s) => document.querySelector(s);
 const DEFAUT = { matiere: 'chrome', couleur: '#e9e9f2', coteLibre: false, coteCouleur: '#2a0f63', epaisseur: 28, biseau: 30, relief: 35, lumiere: 'zhaak', eclairage: 100, halo: 35, haloCouleur: '#8a3dff', ombre: 30,

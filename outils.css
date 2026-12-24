@@ -75,4 +75,4 @@ header h1{font-size:34px;margin-left:-8px}
 @media(max-width:1080px){#pied{grid-template-columns:repeat(4,1fr)}#pied .nom,#pied>p{grid-column:1/-1;grid-row:auto}#pied>div:not(.nom){grid-row:auto}#pied>p:not(.bas){margin-bottom:16px}}
 @media(max-width:860px){header h1{display:block;font-size:26px;margin-left:-6px}#pied{grid-template-columns:1fr 1fr;margin-top:44px}#pied .nom{font-size:48px}#pied a{padding:10px 0}}
 #pied .bas a{padding:0;text-decoration:underline;text-underline-offset:3px}
-#mentions{max-width:760px;margin:0 auto 0 max(0px,calc((100% - 1280px)/2));font-size:16px;line-height:1.6;color:#dcd3ee}#mentions h3{margin:34px 0 8px;font-size:20px;font-weight:600;color:var(--clair)}#mentions p,#mentions ul{margin:0 0 12px}#mentions ul{padding-left:20px}#mentions li{margin-bottom:8px}#mentions b{color:var(--clair)}
+#legal{max-width:760px;margin:0 auto 0 max(0px,calc((100% - 1280px)/2));font-size:16px;line-height:1.6;color:#dcd3ee}#legal h3{margin:34px 0 8px;font-size:20px;font-weight:600;color:var(--clair)}#legal p,#legal ul{margin:0 0 12px}#legal ul{padding-left:20px}#legal li{margin-bottom:8px}#legal b{color:var(--clair)}

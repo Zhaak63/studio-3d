@@ -1,0 +1,44 @@
+/* La page d'accueil : la banniere tourne en vrai, puis chaque outil montre son resultat. */
+#accueil{position:relative;max-width:1280px;margin:0 auto}
+#accueil .heros{position:relative;padding-top:36px}
+#accueil .film{position:relative;display:block;aspect-ratio:17/6;max-height:52vh;margin:0 auto}
+#accueil .film video{display:block;width:100%;height:100%;object-fit:cover;background:var(--nuit)}
+#accueil .film::before,#accueil .film::after{content:"";position:absolute;left:-50vw;right:-50vw;border-top:1px dashed #ffffffb0;pointer-events:none}#accueil .film::before{top:0}#accueil .film::after{bottom:0}
+#accueil .film i.v{position:absolute;top:-36px;bottom:-36px;border-left:1px dashed #ffffffb0;pointer-events:none}
+#accueil .film .hach{top:0;height:100%;width:50vw}#accueil .film .hach.g{left:auto;right:100%}#accueil .film .hach.d{left:100%;right:auto}
+#accueil .film .x.a{left:0;top:0}#accueil .film .x.b{left:100%;top:0}#accueil .film .x.c{left:0;top:100%}#accueil .film .x.e{left:100%;top:100%}
+#accueil .dire{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 56px;align-items:end;padding:44px 0 0}
+#accueil h2{margin:0;font-size:clamp(44px,6.6vw,92px);line-height:.98;font-weight:300;font-style:italic;letter-spacing:-.045em}#accueil h2 b{display:block;font-weight:800}
+#accueil .dire p{margin:0 0 20px;font-size:18px;line-height:1.5;color:#dcd3ee;max-width:40ch}
+#accueil .bts{display:flex;flex-wrap:wrap;gap:10px}#accueil .bts>*{min-height:54px;padding:8px 26px;display:inline-flex;align-items:center;font-size:17px;font-weight:600;color:#fff;text-decoration:none}
+#accueil .bts button{background:var(--violet)}#accueil .bts button:hover{background:#8b4bff}#accueil .bts a{background:var(--creux);box-shadow:inset 0 0 0 1px var(--trait)}#accueil .bts a:hover{background:#291a48}
+#accueil h3.suite{margin:104px 0 24px;font:300 italic clamp(30px,3.6vw,46px)/1.05 P;letter-spacing:-.03em}#accueil h3.suite b{font-weight:800}
+#accueil .tuiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+#accueil .tuile{grid-column:span 4;display:flex;flex-direction:column;min-height:330px;padding:26px 28px;background:var(--fond);color:var(--clair);text-decoration:none;outline:1px dashed transparent;outline-offset:-1px;overflow:hidden;position:relative}
+#accueil .tuile:hover{outline-color:#fff}#accueil .tuile:focus-visible{outline:2px solid var(--lilas)}
+#accueil .tuile h4{margin:0;font:800 italic 28px/1.1 P;letter-spacing:-.025em}#accueil .tuile p{margin:7px 0 0;color:var(--doux);font-size:15px;max-width:44ch}
+#accueil .vu{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:24px}
+#accueil .t7{grid-column:span 7}#accueil .t5{grid-column:span 5}#accueil .t12{grid-column:span 12}
+#accueil .t-logo{min-height:430px;background:radial-gradient(80% 110% at 70% 60%,#4a1a9c 0,#23104a 55%,var(--fond) 100%)}#accueil .t-logo p{color:#dcd3ee}
+#accueil .t-logo img{position:absolute;right:-1%;bottom:-13%;width:min(78%,600px);height:auto}
+#accueil .t-icone{min-height:0;flex-direction:row;align-items:center;gap:40px;padding-block:32px}#accueil .t-icone>div:first-child{flex:0 0 300px}
+#accueil .icones{flex:1;display:flex;justify-content:space-between;gap:14px}#accueil .icones img{width:15%;max-width:112px;height:auto}
+#accueil .msg{padding:15px 17px;background:#2b2d31;border-left:4px solid var(--violet);border-radius:4px;color:#dbdee1;font:400 15px/1.45 "gg sans","Noto Sans",system-ui,sans-serif}#accueil .msg b{color:#fff}#accueil .msg strong{display:block;font-size:20px;color:#fff;margin-bottom:4px}#accueil .msg small{display:block;margin-top:4px;color:#a5a9b0;font-size:12.5px}
+#accueil .btd{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#accueil .btd span{padding:8px 15px;background:#4e5058;border-radius:6px;color:#fff;font:500 14px "gg sans","Noto Sans",system-ui,sans-serif}
+#accueil .ansi{padding:18px;background:#1e1f22;border-radius:6px;font:700 clamp(18px,1.75vw,23px)/1.5 Consolas,ui-monospace,monospace;color:#b5bac1}
+#accueil .ansi .r{color:#dc322f}#accueil .ansi .b{color:#268bd2}#accueil .ansi .j{color:#b58900}#accueil .ansi .p{color:#d33682}#accueil .ansi .f{background:#5b4fc4;color:#fff}
+#accueil .pol{font:400 23px/1.62 "Noto Sans Math","Segoe UI Symbol","Cambria Math",system-ui,sans-serif;white-space:nowrap}
+#accueil .hrs{display:grid;grid-template-columns:1fr auto;gap:0;margin:0}#accueil .hrs>*{margin:0;padding:11px 0;border-bottom:1px solid var(--trait)}#accueil .hrs>:nth-last-child(-n+2){border:0}#accueil .hrs dt{color:var(--doux)}#accueil .hrs dd{font-weight:600;font-variant-numeric:tabular-nums}
+#accueil .perm{display:flex;gap:15px;font-weight:500}#accueil .perm span{display:flex;align-items:center;justify-content:space-between;gap:12px}#accueil .perm i{width:46px;height:26px;border-radius:13px;background:var(--violet);position:relative;flex:none}#accueil .perm i::before{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--clair)}#accueil .perm .non i{background:var(--trait)}#accueil .perm .non i::before{right:23px}
+#accueil .fich{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#accueil .fich span{display:flex;align-items:center;gap:11px;padding:10px 12px;background:var(--creux);font-size:14px;font-weight:500}#accueil .fich img{width:36px;height:36px;flex:none}#accueil .zip{margin-top:12px;font-weight:600}
+#accueil .depose{display:none;position:fixed;inset:16px;z-index:9;place-items:center;border:2px dashed var(--clair);background:#2a0f63e6;font:800 italic 40px P;pointer-events:none}.survol #accueil .depose{display:grid}
+#outils:has(#accueil:not([hidden])){overflow-x:hidden;padding-top:0;background:radial-gradient(1100px 760px at 0 0,#4a1a9c 0,#23104a 40%,transparent 74%) no-repeat,var(--nuit)}
+@media(max-width:1080px){#accueil .tuile{grid-column:span 6}#accueil .t12,#accueil .t-logo,#accueil .t-logo+.tuile{grid-column:span 12}#accueil .fich{grid-template-columns:1fr 1fr}#accueil .t-icone{flex-direction:column;align-items:stretch;gap:26px}#accueil .t-icone>div:first-child{flex:none}#accueil .t-dates{grid-column:span 12;min-height:0}}
+@media(max-width:860px){
+ #accueil .heros{padding-top:22px}#accueil .film{margin:0 -4px}#accueil .film i.v{top:-22px;bottom:-22px}
+ #accueil .dire{grid-template-columns:minmax(0,1fr);padding-top:34px}#accueil .bts>*{flex:1 1 auto;justify-content:center}
+ #accueil h3.suite{margin-top:68px}#accueil .tuile{grid-column:span 12;min-height:0;padding:22px 20px}#accueil .t-logo{min-height:390px}#accueil .t-logo img{width:96%;right:-6%;bottom:-6%}
+ #accueil .icones{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}#accueil .icones img{width:76px}#accueil .fich{grid-template-columns:1fr 1fr}
+}
+header h1 a{color:inherit;text-decoration:none}
+header .marque,header h1{flex:none}
